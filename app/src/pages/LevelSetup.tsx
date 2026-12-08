@@ -33,7 +33,7 @@ export default function LevelSetup({ mode, initial = 'easy', onSave, onCancel }:
           '난이도를 바꿔 주세요'
         )}
       </h1>
-      <p className="mt-2 text-sm text-dim">난이도에 따라 회화 문장의 빈칸 수가 달라져요. 나중에 메뉴에서 바꿀 수 있어요.</p>
+      <p className="mt-2 text-sm text-dim">난이도에 따라 단어와 문장의 수준, 회화 빈칸 수가 달라져요. 나중에 메뉴에서 바꿀 수 있어요.</p>
 
       <div role="radiogroup" aria-label="난이도" className="mt-8 grid gap-2.5">
         {LEVELS.map((l) => {
@@ -53,7 +53,7 @@ export default function LevelSetup({ mode, initial = 'easy', onSave, onCancel }:
                 {l.name}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-base text-star">빈칸 {l.blanks}개</span>
+                <span className="block text-base text-star">{l.subject}</span>
                 <span className="block text-xs text-dim">{l.desc}</span>
               </span>
               <span className="tracking-[2px] text-sm text-lav" aria-hidden="true">

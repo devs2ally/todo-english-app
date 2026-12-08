@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { getProgress, type ProgressPoint, type ProgressRange } from '../lib/stats'
 import type { StudySession } from '../lib/storage'
 import SectionTitle from './SectionTitle'
@@ -10,27 +10,18 @@ const TABS: { key: ProgressRange; label: string }[] = [
   { key: 'yearly', label: '연도별' },
 ]
 
+// 그래프는 보라색 대신 별빛 금색을 쓴다.
+const LINE = '#e9c77b'
+
 function ChartTooltip({ active, payload }: { active?: boolean; payload?: { payload: ProgressPoint }[] }) {
   if (!active || !payload?.length) return null
   const p = payload[0].payload
   return (
-    <div className="rounded-xl border border-lav/30 bg-night/95 px-3 py-2 text-xs shadow-lg">
+    <div className="rounded-xl border border-moon/30 bg-night/95 px-3 py-2 text-xs shadow-lg">
       <p className="text-star">{p.label}</p>
       <p className="mt-0.5 text-star/80">{p.solved}문제를 풀었어요</p>
       {p.accuracy !== null && <p className="text-dim">정답률 {p.accuracy}%</p>}
     </div>
-  )
-}
-
-/** 가는 빛줄기 위에 별 하나를 올린 막대 */
-function StarBar({ x = 0, y = 0, width = 0, height = 0 }: { x?: number; y?: number; width?: number; height?: number }) {
-  if (!height) return <g />
-  const cx = x + width / 2
-  return (
-    <g>
-      <rect x={cx - 1} y={y} width={2} height={height} rx={1} fill="url(#lavFade)" />
-      <circle cx={cx} cy={y} r={5} fill="#f4efe1" filter="url(#starGlow)" />
-    </g>
   )
 }
 
@@ -43,7 +34,7 @@ export default function ProgressChart({ sessions, today }: { sessions: StudySess
     <section aria-label="공부 진척률">
       <SectionTitle
         aside={
-          <div role="tablist" className="flex rounded-full bg-white/5 p-[3px]">
+          <div role="tablist" aria-label="기간" className="flex rounded-full bg-white/5 p-[3px]">
             {TABS.map((t) => (
               <button
                 key={t.key}
@@ -51,8 +42,8 @@ export default function ProgressChart({ sessions, today }: { sessions: StudySess
                 role="tab"
                 aria-selected={range === t.key}
                 onClick={() => setRange(t.key)}
-                className={`rounded-full px-3 py-1 text-xs focus-visible:outline-2 focus-visible:outline-lav ${
-                  range === t.key ? 'bg-lav text-night' : 'text-dim'
+                className={`rounded-full px-3 py-1 text-xs focus-visible:outline-2 focus-visible:outline-moon ${
+                  range === t.key ? 'bg-moon text-night' : 'text-dim'
                 }`}
               >
                 {t.label}
@@ -63,35 +54,43 @@ export default function ProgressChart({ sessions, today }: { sessions: StudySess
       >
         공부 진척률
       </SectionTitle>
+      <p className="mb-2 text-xs text-dim">푼 문제 수</p>
 
       {isEmpty ? (
-        <div className="grid h-40 place-items-center text-center text-sm text-dim">
+        <div className="grid h-48 place-items-center text-center text-sm text-dim">
           아직 기록이 없어요.
           <br />첫 문제를 풀어 볼까요?
         </div>
       ) : (
-        <div className="h-40">
+        <div className="h-48">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 12, right: 0, bottom: 0, left: 0 }}>
+            <AreaChart data={data} margin={{ top: 20, right: 14, bottom: 0, left: 14 }}>
               <defs>
-                <linearGradient id="lavFade" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#a99bff" />
-                  <stop offset="1" stopColor="#a99bff" stopOpacity={0.1} />
+                <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor={LINE} stopOpacity={0.35} />
+                  <stop offset="1" stopColor={LINE} stopOpacity={0} />
                 </linearGradient>
-                <filter id="starGlow" x="-200%" y="-200%" width="500%" height="500%">
-                  <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#a99bff" />
-                </filter>
               </defs>
+              <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.07)" strokeDasharray="3 5" />
               <XAxis
                 dataKey="label"
                 tickLine={false}
                 axisLine={false}
                 interval={0}
-                tick={{ fill: '#6e6890', fontSize: range === 'monthly' ? 9 : 10 }}
+                tick={{ fill: '#6e6890', fontSize: range === 'monthly' ? 9 : 11 }}
               />
-              <Tooltip cursor={{ fill: 'rgba(169,155,255,0.06)' }} content={<ChartTooltip />} />
-              <Bar dataKey="solved" shape={(p: unknown) => <StarBar {...(p as object)} />} />
-            </BarChart>
+              <YAxis hide domain={[0, (max: number) => Math.max(10, Math.ceil(max * 1.15))]} />
+              <Tooltip cursor={{ stroke: LINE, strokeOpacity: 0.3 }} content={<ChartTooltip />} />
+              <Area
+                type="monotone"
+                dataKey="solved"
+                stroke={LINE}
+                strokeWidth={2.5}
+                fill="url(#areaFill)"
+                dot={{ r: 3, fill: '#110e22', stroke: LINE, strokeWidth: 2 }}
+                activeDot={{ r: 5, fill: LINE, stroke: '#f4efe1' }}
+              />
+            </AreaChart>
           </ResponsiveContainer>
         </div>
       )}

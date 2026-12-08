@@ -1,5 +1,7 @@
 // ?demo=1 로 열면 쓰는 샘플 기록. 저장소에는 쓰지 않는다(실제 기록을 덮어쓰지 않기 위해).
 import { addDays, toDateKey } from './date'
+import { WORDS } from '../data/words'
+import { seedDemoSeen } from './progress'
 import type { QuizType, StudyData, StudySession } from './storage'
 
 export function isDemoMode(): boolean {
@@ -17,13 +19,16 @@ function seededRandom(seed: number) {
 
 export function createDemoData(today: Date): StudyData {
   const rand = seededRandom(20261111)
+  seedDemoSeen(WORDS.slice(0, 25).map((w) => w.id))
   const attendance: string[] = []
   const sessions: StudySession[] = []
 
   // 최근 1년 남짓: 최근일수록 더 자주 공부한 것처럼 만든다.
-  for (let i = 420; i >= 0; i--) {
+  // &days=N 을 붙이면 N일 전부터 매일 출석한 기록을 만들어 트로피·검 단계를 볼 수 있다.
+  const full = Number(new URLSearchParams(window.location.search).get('days')) || 0
+  for (let i = full || 420; i >= 0; i--) {
     const day = addDays(today, -i)
-    const chance = i <= 12 ? 1 : i <= 90 ? 0.8 : 0.45
+    const chance = full ? 1 : i <= 12 ? 1 : i <= 90 ? 0.8 : 0.45
     if (rand() > chance) continue
     const key = toDateKey(day)
     attendance.push(key)

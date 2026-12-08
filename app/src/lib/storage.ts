@@ -1,7 +1,7 @@
 // localStorage 접근은 이 파일에서만 한다.
 import { toDateKey } from './date'
 
-export type QuizType = 'word' | 'sentence'
+export type QuizType = 'word' | 'sentence' | 'review'
 
 /** 퀴즈 한 세트를 끝낸 기록 */
 export interface StudySession {
@@ -22,6 +22,8 @@ const KEYS = {
   nickname: 'tea.nickname',
   level: 'tea.level',
   birthday: 'tea.birthday',
+  seen: 'tea.seen',
+  celebrated: 'tea.celebrated',
 } as const
 
 /** 생일(연도 없이 월·일) */
@@ -30,7 +32,7 @@ export interface Birthday {
   day: number
 }
 
-/** 난이도: 하·중·상 (회화 빈칸 1·2·3개) */
+/** 난이도: 하·중·상 = 중등 영어 · 고등 이상 · 비즈니스 영어 (회화 빈칸은 1·2·3개) */
 export type Level = 'easy' | 'normal' | 'hard'
 
 function read<T>(key: string, fallback: T): T {
@@ -101,4 +103,28 @@ export function readBirthday(): Birthday | null {
 
 export function saveBirthday(b: Birthday): void {
   write(KEYS.birthday, b)
+}
+
+/** 지금까지 문제로 나온 단어·문장의 id */
+/** 완성 축하 효과를 이미 보여준 출석 별자리 모양(crown, trophy, sword) */
+export function readCelebrated(): string[] {
+  const v = read<unknown>(KEYS.celebrated, [])
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+}
+
+export function saveCelebrated(keys: string[]): void {
+  write(KEYS.celebrated, keys)
+}
+
+export type SeenKind = 'word' | 'sentence'
+
+export function readSeen(kind: SeenKind): string[] {
+  const v = read<unknown>(KEYS.seen, {})
+  const list = v && typeof v === 'object' ? (v as Record<string, unknown>)[kind] : null
+  return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : []
+}
+
+export function saveSeen(kind: SeenKind, ids: string[]): void {
+  const v = read<Record<string, unknown>>(KEYS.seen, {})
+  write(KEYS.seen, { ...(v && typeof v === 'object' ? v : {}), [kind]: ids })
 }

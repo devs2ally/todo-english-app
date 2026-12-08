@@ -3,22 +3,34 @@ import HintButton from '../components/quiz/HintButton'
 import QuizResult, { ResultMark } from '../components/quiz/QuizResult'
 import QuizSetup from '../components/quiz/QuizSetup'
 import QuizTopBar from '../components/quiz/QuizTopBar'
-import { WORDS, type Word } from '../data/words'
-import { buildChoiceQuiz, QUESTIONS_PER_SET } from '../lib/quiz'
+import type { Word } from '../data/words'
+import type { Level } from '../lib/level'
+import { markSeen } from '../lib/progress'
+import { QUESTIONS_PER_SET } from '../lib/quiz'
+import { buildReviewWordQuiz, buildStudyWordQuiz, seenWords, unseenWords } from '../lib/wordQuiz'
 import { btnPrimary, screenShell } from '../lib/ui'
 import { hintLimit, maskHint, useHint } from '../lib/useHint'
 import { useQuizRun } from '../lib/useQuizRun'
 
 interface Props {
   nickname: string
+  /** study: 새 단어를 순서대로, review: 본 단어를 무작위로 */
+  mode: 'study' | 'review'
+  level: Level
   /** 샘플 모드에서는 기록을 저장하지 않는다 */
   saveRecord: boolean
   onMenu: () => void
   onDashboard: () => void
 }
 
-export default function WordQuiz({ nickname, saveRecord, onMenu, onDashboard }: Props) {
-  const run = useQuizRun('word', () => buildChoiceQuiz(WORDS, QUESTIONS_PER_SET), saveRecord)
+export default function WordQuiz({ nickname, mode, level, saveRecord, onMenu, onDashboard }: Props) {
+  const review = mode === 'review'
+  const run = useQuizRun(
+    review ? 'review' : 'word',
+    () => (review ? buildReviewWordQuiz(saveRecord) : buildStudyWordQuiz(level, saveRecord)),
+    saveRecord,
+  )
+  const count = Math.min(QUESTIONS_PER_SET, review ? seenWords(saveRecord).length : unseenWords(level, saveRecord).length)
   const [picked, setPicked] = useState<string | null>(null)
   const label = (w: Word) => (run.direction === 'ko2en' ? w.en : w.ko)
   const hintText = run.question ? label(run.question.answer) : ''
@@ -27,8 +39,13 @@ export default function WordQuiz({ nickname, saveRecord, onMenu, onDashboard }: 
   if (run.phase === 'setup') {
     return (
       <QuizSetup
-        title="단어 맞추기"
-        desc={`${QUESTIONS_PER_SET}문제씩 풀어요. 하나 맞힐 때마다 별이 하나 떠요.`}
+        title={review ? '복습하기' : '단어 맞추기'}
+        desc={
+          review
+            ? '지금까지 나온 단어 중에서 무작위로 풀어요.'
+            : '새 단어를 순서대로 풀어요. 하나 맞힐 때마다 별이 하나 떠요.'
+        }
+        count={count}
         direction={run.direction}
         onDirection={run.setDirection}
         onStart={() => {
@@ -132,6 +149,7 @@ export default function WordQuiz({ nickname, saveRecord, onMenu, onDashboard }: 
               onClick={() => {
                 setPicked(c.id)
                 run.answer(isAnswer)
+                markSeen('word', [q.answer.id], saveRecord)
               }}
               className={`flex items-center justify-between rounded-2xl border px-4 py-[14px] text-left text-base transition-colors focus-visible:outline-2 focus-visible:outline-lav ${tone}`}
             >

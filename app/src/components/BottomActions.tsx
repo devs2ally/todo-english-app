@@ -6,7 +6,7 @@ export default function BottomActions({ attendedToday, onAttend }: { attendedTod
         <button
           type="button"
           onClick={onAttend}
-          className="w-full rounded-full bg-lav py-[15px] text-base text-night shadow-[0_0_32px_rgba(169,155,255,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-star"
+          className="w-full rounded-full bg-lav py-[15px] text-base text-night shadow-[0_0_32px_rgba(233,199,119,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-star"
         >
           {attendedToday ? '공부하러 가기' : '출석하기'}
         </button>

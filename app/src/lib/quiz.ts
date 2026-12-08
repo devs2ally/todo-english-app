@@ -48,17 +48,26 @@ export function sameWord(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase()
 }
 
-/** 풀(pool)에서 n문제를 뽑고, 문제마다 오답 보기를 같은 풀에서 채운다. */
-export function buildChoiceQuiz<T extends { id: string }>(
+/** 정해진 정답 목록에 보기를 붙인다. 오답 보기는 풀(pool)에서 무작위로 채운다. */
+export function withChoices<T extends { id: string }>(
+  answers: readonly T[],
   pool: readonly T[],
-  n = QUESTIONS_PER_SET,
   choiceCount = CHOICES_PER_QUESTION,
 ): ChoiceQuestion<T>[] {
-  return sample(pool, n).map((answer) => {
+  return answers.map((answer) => {
     const distractors = sample(
       pool.filter((w) => w.id !== answer.id),
       choiceCount - 1,
     )
     return { answer, choices: shuffle([answer, ...distractors]) }
   })
+}
+
+/** 풀(pool)에서 n문제를 무작위로 뽑는다. */
+export function buildChoiceQuiz<T extends { id: string }>(
+  pool: readonly T[],
+  n = QUESTIONS_PER_SET,
+  choiceCount = CHOICES_PER_QUESTION,
+): ChoiceQuestion<T>[] {
+  return withChoices(sample(pool, n), pool, choiceCount)
 }

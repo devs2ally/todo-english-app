@@ -40,7 +40,7 @@ export default function DayField({ days, day, onChange }: { days: number; day: n
             tabIndex={0}
             onClick={() => onChange(d)}
             onKeyDown={onActivate(() => onChange(d))}
-            className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-[#a99bff]"
+            className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-[#e9c77b]"
           >
             <rect x={p.x - CELL_W / 2 + 3} y={p.y - 16} width={CELL_W - 6} height={CELL_H - 4} rx={12} fill="transparent" stroke="transparent" strokeWidth={1.5} />
             {on ? (

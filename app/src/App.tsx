@@ -12,9 +12,10 @@ import NicknameStep from './pages/NicknameStep'
 import SentenceQuiz from './pages/SentenceQuiz'
 import StudyMenu from './pages/StudyMenu'
 import WordQuiz from './pages/WordQuiz'
+import { seenWords, unseenWords } from './lib/wordQuiz'
 
 // 화면 흐름: (처음 한 번) 닉네임·생일 → 대시보드 → 출석하기 → (처음이면) 난이도 설정 → 학습 메뉴 → 단어 풀기 / 회화 풀기
-type Screen = 'dashboard' | 'level' | 'menu' | 'word' | 'sentence'
+type Screen = 'dashboard' | 'level' | 'menu' | 'word' | 'review' | 'sentence'
 
 function loadStored(): StudyData {
   return { attendance: getAttendance(), sessions: getSessions() }
@@ -101,14 +102,26 @@ export default function App() {
         level={level}
         onStartWord={() => setScreen('word')}
         onStartSentence={() => setScreen('sentence')}
+        onStartReview={() => setScreen('review')}
+        newWords={unseenWords(level, !demo).length}
+        seenCount={seenWords(!demo).length}
         onEditLevel={() => setScreen('level')}
         onExit={goDashboard}
       />
     )
   }
 
-  if (screen === 'word') {
-    return <WordQuiz nickname={name} saveRecord={!demo} onMenu={() => setScreen('menu')} onDashboard={goDashboard} />
+  if ((screen === 'word' || screen === 'review') && level !== null) {
+    return (
+      <WordQuiz
+        nickname={name}
+        mode={screen === 'review' ? 'review' : 'study'}
+        level={level}
+        saveRecord={!demo}
+        onMenu={() => setScreen('menu')}
+        onDashboard={goDashboard}
+      />
+    )
   }
 
   if (screen === 'sentence' && level !== null) {

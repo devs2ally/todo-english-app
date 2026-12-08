@@ -8,6 +8,7 @@ import { QUESTIONS_PER_SET } from '../lib/quiz'
 import { buildSentenceQuiz, gradeBlanks, type SentenceQuestion, type Tile } from '../lib/sentenceQuiz'
 import { btnPrimary, screenShell } from '../lib/ui'
 import { hintLimit, maskHint, useHint } from '../lib/useHint'
+import { markSeen } from '../lib/progress'
 import { useQuizRun } from '../lib/useQuizRun'
 
 interface Props {
@@ -91,7 +92,7 @@ function BlankSentence({
 
 export default function SentenceQuiz({ nickname, level, saveRecord, onMenu, onDashboard }: Props) {
   const info = levelInfo(level)
-  const run = useQuizRun('sentence', (d) => buildSentenceQuiz(d, info.blanks), saveRecord)
+  const run = useQuizRun('sentence', (d) => buildSentenceQuiz(d, info.blanks, level, saveRecord), saveRecord)
   const [filled, setFilled] = useState<(Tile | null)[]>([])
   const [graded, setGraded] = useState<boolean[] | null>(null)
   const hintMax = Math.max(0, ...(run.question?.answers ?? []).map(hintLimit))
@@ -170,6 +171,7 @@ export default function SentenceQuiz({ nickname, level, saveRecord, onMenu, onDa
     const g = gradeBlanks(q, current)
     setGraded(g)
     run.answer(g.every(Boolean))
+    markSeen('sentence', [q.sentence.id], saveRecord)
   }
 
   return (

@@ -1,14 +1,19 @@
-// 내장 단어장. 일상 회화가 되는 학습자가 어휘를 넓히기 위한 중·상급 단어.
-// [영어, 발음기호(IPA, 미국식), 한국어 뜻]
+// 내장 단어장. 난이도별로 나뉜다: 하 = 중등 영어, 중 = 고등 이상, 상 = 비즈니스 영어.
+// [영어, 발음기호(IPA, 미국식), 한국어 뜻]. 목록 순서가 새 단어를 공부하는 순서다.
+import type { Level } from '../lib/storage'
 
 export interface Word {
   id: string
   en: string
   ipa: string
   ko: string
+  tier: Level
 }
 
-const RAW: [string, string, string][] = [
+type Raw = [string, string, string][]
+
+/** 고등 이상 */
+const NORMAL_RAW: Raw = [
   ['resilient', '/rɪˈzɪliənt/', '회복력 있는'],
   ['reluctant', '/rɪˈlʌktənt/', '꺼리는, 마지못한'],
   ['meticulous', '/məˈtɪkjələs/', '꼼꼼한'],
@@ -81,4 +86,100 @@ const RAW: [string, string, string][] = [
   ['wholesome', '/ˈhoʊlsəm/', '건전한, 몸에 좋은'],
 ]
 
-export const WORDS: Word[] = RAW.map(([en, ipa, ko]) => ({ id: en, en, ipa, ko }))
+/** 중등 영어 */
+const EASY_RAW: Raw = [
+  ['borrow', '/ˈbɑːroʊ/', '빌리다'],
+  ['lend', '/lend/', '빌려주다'],
+  ['neighbor', '/ˈneɪbər/', '이웃'],
+  ['weather', '/ˈweðər/', '날씨'],
+  ['dangerous', '/ˈdeɪndʒərəs/', '위험한'],
+  ['important', '/ɪmˈpɔːrtənt/', '중요한'],
+  ['difficult', '/ˈdɪfɪkəlt/', '어려운'],
+  ['popular', '/ˈpɑːpjələr/', '인기 있는'],
+  ['museum', '/mjuˈziːəm/', '박물관'],
+  ['library', '/ˈlaɪbreri/', '도서관'],
+  ['customer', '/ˈkʌstəmər/', '손님, 고객'],
+  ['vacation', '/veɪˈkeɪʃən/', '휴가'],
+  ['decide', '/dɪˈsaɪd/', '결정하다'],
+  ['prepare', '/prɪˈper/', '준비하다'],
+  ['remember', '/rɪˈmembər/', '기억하다'],
+  ['forget', '/fərˈɡet/', '잊다'],
+  ['invite', '/ɪnˈvaɪt/', '초대하다'],
+  ['explain', '/ɪkˈspleɪn/', '설명하다'],
+  ['describe', '/dɪˈskraɪb/', '묘사하다'],
+  ['improve', '/ɪmˈpruːv/', '향상시키다'],
+  ['choose', '/tʃuːz/', '고르다'],
+  ['climb', '/klaɪm/', '오르다'],
+  ['repair', '/rɪˈper/', '수리하다'],
+  ['delicious', '/dɪˈlɪʃəs/', '아주 맛있는'],
+  ['healthy', '/ˈhelθi/', '건강한'],
+  ['enough', '/ɪˈnʌf/', '충분한'],
+  ['beautiful', '/ˈbjuːtɪfəl/', '아름다운'],
+  ['comfortable', '/ˈkʌmftərbəl/', '편안한'],
+  ['expensive', '/ɪkˈspensɪv/', '비싼'],
+  ['cheap', '/tʃiːp/', '값싼'],
+  ['empty', '/ˈempti/', '텅 빈'],
+  ['quiet', '/ˈkwaɪət/', '조용한'],
+  ['surprise', '/sərˈpraɪz/', '놀라게 하다, 놀라움'],
+  ['exercise', '/ˈeksərsaɪz/', '운동하다, 운동'],
+  ['receive', '/rɪˈsiːv/', '받다'],
+  ['collect', '/kəˈlekt/', '모으다'],
+  ['environment', '/ɪnˈvaɪrənmənt/', '환경'],
+  ['festival', '/ˈfestɪvəl/', '축제'],
+  ['information', '/ˌɪnfərˈmeɪʃən/', '정보'],
+  ['especially', '/ɪˈspeʃəli/', '특히'],
+]
+
+/** 비즈니스 영어 */
+const HARD_RAW: Raw = [
+  ['revenue', '/ˈrevənuː/', '매출, 수익'],
+  ['stakeholder', '/ˈsteɪkhoʊldər/', '이해관계자'],
+  ['agenda', '/əˈdʒendə/', '안건, 의제'],
+  ['deliverable', '/dɪˈlɪvərəbəl/', '결과물, 산출물'],
+  ['leverage', '/ˈlevərɪdʒ/', '활용하다, 영향력'],
+  ['streamline', '/ˈstriːmlaɪn/', '간소화하다'],
+  ['forecast', '/ˈfɔːrkæst/', '예측하다, 예측'],
+  ['quarterly', '/ˈkwɔːrtərli/', '분기별의'],
+  ['budget', '/ˈbʌdʒɪt/', '예산'],
+  ['invoice', '/ˈɪnvɔɪs/', '청구서'],
+  ['contract', '/ˈkɑːntrækt/', '계약(서)'],
+  ['proposal', '/prəˈpoʊzəl/', '제안(서)'],
+  ['subsidiary', '/səbˈsɪdieri/', '자회사'],
+  ['merger', '/ˈmɜːrdʒər/', '합병'],
+  ['acquisition', '/ˌækwɪˈzɪʃən/', '인수'],
+  ['outsource', '/ˈaʊtsɔːrs/', '외주를 주다'],
+  ['delegate', '/ˈdelɪɡeɪt/', '위임하다'],
+  ['implement', '/ˈɪmplɪment/', '실행하다'],
+  ['objective', '/əbˈdʒektɪv/', '목표'],
+  ['priority', '/praɪˈɔːrəti/', '우선순위'],
+  ['benchmark', '/ˈbentʃmɑːrk/', '기준, 벤치마크'],
+  ['scalable', '/ˈskeɪləbəl/', '확장 가능한'],
+  ['liability', '/ˌlaɪəˈbɪləti/', '책임, 부채'],
+  ['compliance', '/kəmˈplaɪəns/', '법규 준수'],
+  ['turnover', '/ˈtɜːrnoʊvər/', '이직률, 매출액'],
+  ['reimburse', '/ˌriːɪmˈbɜːrs/', '환급하다, 변제하다'],
+  ['mandatory', '/ˈmændətɔːri/', '의무적인'],
+  ['incentive', '/ɪnˈsentɪv/', '인센티브, 동기'],
+  ['bottleneck', '/ˈbɑːtlnek/', '병목, 걸림돌'],
+  ['milestone', '/ˈmaɪlstoʊn/', '중요 단계, 이정표'],
+  ['overdue', '/ˌoʊvərˈduː/', '기한이 지난'],
+  ['negotiable', '/nɪˈɡoʊʃiəbəl/', '협상 가능한'],
+  ['approval', '/əˈpruːvəl/', '승인'],
+  ['vendor', '/ˈvendər/', '공급업체'],
+  ['warranty', '/ˈwɔːrənti/', '품질 보증'],
+  ['supervise', '/ˈsuːpərvaɪz/', '감독하다'],
+  ['feasible', '/ˈfiːzəbəl/', '실현 가능한'],
+  ['inquiry', '/ɪnˈkwaɪəri/', '문의'],
+  ['shareholder', '/ˈʃerhoʊldər/', '주주'],
+]
+
+const build = (raw: Raw, tier: Level): Word[] => raw.map(([en, ipa, ko]) => ({ id: en, en, ipa, ko, tier }))
+
+/** 난이도별 단어 (목록 순서 = 새 단어 공부 순서) */
+export const WORDS_BY_TIER: Record<Level, Word[]> = {
+  easy: build(EASY_RAW, 'easy'),
+  normal: build(NORMAL_RAW, 'normal'),
+  hard: build(HARD_RAW, 'hard'),
+}
+
+export const WORDS: Word[] = [...WORDS_BY_TIER.easy, ...WORDS_BY_TIER.normal, ...WORDS_BY_TIER.hard]

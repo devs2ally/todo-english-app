@@ -10,10 +10,12 @@ interface Props {
   onDirection: (d: Direction) => void
   onStart: () => void
   onBack: () => void
+  /** 이번 세트의 문제 수. 정하지 않으면 한 세트 기본값 */
+  count?: number
 }
 
 /** 퀴즈 시작 전: 출제 방향 고르기 */
-export default function QuizSetup({ title, desc, direction, onDirection, onStart, onBack }: Props) {
+export default function QuizSetup({ title, desc, direction, onDirection, onStart, onBack, count = QUESTIONS_PER_SET }: Props) {
   return (
     <main className={screenShell}>
       <div>
@@ -31,7 +33,7 @@ export default function QuizSetup({ title, desc, direction, onDirection, onStart
         <DirectionPicker value={direction} onChange={onDirection} />
       </div>
       <button type="button" className={`${btnPrimary} mt-auto`} onClick={onStart}>
-        {QUESTIONS_PER_SET}문제 시작
+        {count}문제 시작
       </button>
     </main>
   )

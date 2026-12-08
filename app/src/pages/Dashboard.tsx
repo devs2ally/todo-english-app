@@ -33,7 +33,7 @@ export default function Dashboard({ nickname, zodiac, today, data, demo, onEditP
         <p className="mb-4 rounded-full bg-moon/10 px-3 py-1.5 text-center text-xs text-moon">샘플 기록을 보여주고 있어요</p>
       )}
       <Greeting nickname={nickname} zodiac={zodiac} today={today} streak={streak} attendedToday={attendedToday} clearedToday={cleared.has(toDateKey(today))} onEditProfile={onEditProfile} />
-      <Constellation streak={streak} attendedToday={attendedToday} cleared={cleared} today={today} />
+      <Constellation attendance={attendance} attendedToday={attendedToday} cleared={cleared} today={today} zodiac={zodiac} />
       <SummaryCards
         todaySolved={getTodaySolved(sessions, today)}
         accuracy={getAccuracy(sessions)}

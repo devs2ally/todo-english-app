@@ -35,7 +35,7 @@ export default function MonthRing({ month, onChange, center }: { month: number; 
   return (
     <div className="relative mx-auto w-full max-w-[280px]">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block h-auto w-full" role="radiogroup" aria-label="태어난 달">
-        <circle cx={C} cy={C} r={R} fill="none" stroke="#a99bff" strokeOpacity={0.14} strokeDasharray="2 5" />
+        <circle cx={C} cy={C} r={R} fill="none" stroke="#e9c77b" strokeOpacity={0.14} strokeDasharray="2 5" />
 
         {/* 1월 → 고른 달 빛줄기 (달을 바꿀 때마다 다시 그린다) */}
         {arc && (
@@ -66,7 +66,7 @@ export default function MonthRing({ month, onChange, center }: { month: number; 
               tabIndex={0}
               onClick={() => onChange(i + 1)}
               onKeyDown={onActivate(() => onChange(i + 1))}
-              className="cursor-pointer outline-none [&:focus-visible>circle:first-child]:stroke-[#a99bff]"
+              className="cursor-pointer outline-none [&:focus-visible>circle:first-child]:stroke-[#e9c77b]"
             >
               {/* 누르기 쉬운 투명한 영역 */}
               <circle cx={p.x} cy={p.y} r={20} fill="transparent" stroke="transparent" strokeWidth={2} />
