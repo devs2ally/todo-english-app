@@ -1,5 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// 글꼴을 앱에 넣어서 오프라인에서도 같은 글꼴로 보인다(한글·영문만)
+import '@fontsource/gowun-dodum/korean-400.css'
+import '@fontsource/gowun-dodum/latin-400.css'
 import './index.css'
 import App from './App.tsx'
 import CharacterSheet from './pages/CharacterSheet.tsx'

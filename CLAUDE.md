@@ -40,7 +40,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 앱스토어 출시, 음성(TTS), 단어·문장 추가와 편집, 오답노트, 게임 요소, 로그인. (단어 복습하기는 만들었다.) 요청이 없으면 먼저 만들지 않는다.
 
 ## 상태
-1차 핵심 화면(닉네임, 대시보드, 난이도, 학습 메뉴, 단어 맞추기, 회화 빈칸)을 모두 구현했다. PWA 설정(manifest, service worker, 글꼴 오프라인)과 배포는 아직 없다.
+1차 핵심 화면(닉네임, 대시보드, 난이도, 학습 메뉴, 단어 맞추기, 회화 빈칸)을 모두 구현했다. PWA 설정(manifest, service worker, 글꼴 오프라인)은 만들었다(`vite.config.ts`의 vite-plugin-pwa, 아이콘은 `app/public`, 글꼴은 `@fontsource/gowun-dodum`). 배포는 아직 없다. 배포 주소가 `/`가 아닌 하위 경로면 `base`·manifest `start_url`·`scope`를 맞춘다.
 - 캐릭터: `lib/zodiac.ts`(12별자리 날짜·이름·성격·색)와 `components/ZodiacCharacter.tsx`(SVG). 몸은 모두 같고 소품과 표정(눈·입·눈썹 조합)이 별자리마다 다르다. 캐릭터 자리는 `CharacterMoon`을 쓴다(점선 동그라미 안에 캐릭터, 보름달 없음. 생일 전에는 점선 동그라미와 작은 별). 12종 확인: http://localhost:5173/?characters=1
 - 화면 흐름(`src/App.tsx`의 `screen` 상태, 라우터 없음): 닉네임 → 생일(처음 한 번, `pages/NicknameStep`·`BirthdayStep`) → 대시보드 → **출석하기**(이때 오늘 출석을 기록) → 난이도 설정(처음 한 번) → 학습 메뉴(단어 풀기·회화 풀기) → 퀴즈.
 - `src/lib/`: `storage.ts`(localStorage 유일한 진입점, `tea.*` 키), `date.ts`, `nickname.ts`, `level.ts`(하·중·상 = 중등 영어·고등 이상·비즈니스 영어, 회화 빈칸 1·2·3), `stats.ts`, `quiz.ts`(출제 방향, 보기 생성, 낱말 나누기 공통), `useQuizRun.ts`(두 퀴즈의 진행·채점·효과·기록 저장 훅), `sentenceQuiz.ts`(빈칸 문제 생성·채점), `progress.ts`(이미 나온 단어·문장 id, `tea.seen`), `wordQuiz.ts`(새 단어 순서대로 / 복습 무작위), `feedback.ts`(정답 폭죽), `ui.ts`(공통 버튼 클래스), `demo.ts`.
