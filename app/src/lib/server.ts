@@ -30,7 +30,8 @@ export async function getSignInState(): Promise<SignInState> {
   if (!supabase) return 'in'
   try {
     const { data } = await supabase.auth.getSession()
-    if (data.session) return 'in'
+    // 예전 익명 세션은 로그인으로 치지 않는다(구글·카카오로 다시 로그인해야 한다)
+    if (data.session && !data.session.user.is_anonymous) return 'in'
   } catch {
     // 아래에서 처리
   }
@@ -90,7 +91,7 @@ export async function hasSession(): Promise<boolean> {
   if (!supabase) return false
   try {
     const { data } = await supabase.auth.getSession()
-    return data.session !== null
+    return data.session !== null && !data.session.user.is_anonymous
   } catch {
     return false
   }
