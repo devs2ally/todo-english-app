@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import ListenButton from '../components/quiz/ListenButton'
 import QuizResult, { ResultMark } from '../components/quiz/QuizResult'
 import QuizTopBar from '../components/quiz/QuizTopBar'
 import { levelInfo, type Level } from '../lib/level'
@@ -125,15 +126,8 @@ export default function ListenQuiz({ nickname, level, saveRecord, onMenu, onDash
           }`}
         >
           <p className="text-xs text-dim">소리를 듣고 같은 문장을 골라 주세요</p>
-          <button
-            type="button"
-            onClick={play}
-            aria-label="다시 듣기"
-            className="mx-auto mt-4 grid size-20 place-items-center rounded-full bg-lav text-3xl text-night focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lav"
-          >
-            {playing ? '♪' : '▶'}
-          </button>
-          <p className="mt-3 text-sm text-dim">{failed ? '소리를 불러오지 못했어요. 다시 듣기를 눌러 주세요' : '다시 듣기'}</p>
+          <ListenButton playing={playing} onClick={play} />
+          <p className="mt-3 text-sm text-dim">{failed ? '소리를 불러오지 못했어요. 버튼을 다시 눌러 주세요' : playing ? '재생 중이에요' : '눌러서 다시 들어요'}</p>
           {answered && (
             <>
               <p className="mt-4 text-base text-star">{question.sentence.en}</p>

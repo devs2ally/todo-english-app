@@ -81,7 +81,11 @@ export default function StudyMenu({ nickname, zodiac, level, onStartWord, onStar
 
         <button type="button" onClick={onStartListen} className={`${item} border-white/15 bg-white/[0.03] active:bg-white/10`}>
           <span className="grid size-12 shrink-0 place-items-center rounded-full border border-lav/50 text-lg text-lav" aria-hidden="true">
-            ♪
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
+              {[[3, 8], [8, 3], [13, 6], [18, 9]].map(([x, y]) => (
+                <rect key={x} x={x - 1.25} y={y} width="2.5" height={22 - 2 * y} rx="1.25" />
+              ))}
+            </svg>
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-lg text-star">듣기 평가</span>

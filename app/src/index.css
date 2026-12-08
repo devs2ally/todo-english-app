@@ -113,7 +113,26 @@ body {
   }
 }
 
+/* 듣기 평가: 소리가 나는 동안 막대가 오르내린다 */
+@keyframes eq {
+  0%, 100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: eq 0.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .eq-bar {
+    animation: none;
+  }
   .twinkle,
   .shake,
   .screen-in,
