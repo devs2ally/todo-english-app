@@ -28,11 +28,13 @@ export default function LoginScreen({ offline }: Props) {
         <h1 className="text-[34px] leading-[1.35]">
           별자리 영어
         </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-star/80">
-          하루 한 별, 출퇴근길 영어 어휘.
-          <br />
-          구글이나 카카오 계정으로 시작하면 출석과 학습 기록이 계정에 저장돼요. 앱을 지우거나 기기를 바꿔도 같은 계정으로 이어서 해요.
-        </p>
+        <blockquote className="mt-6 border-l border-lav/50 pl-4">
+          <p className="font-serif text-[19px] italic leading-relaxed text-star">
+            We are all in the gutter, but some of us are looking at the stars.
+          </p>
+          <p className="mt-2 text-sm text-dim">우리는 모두 시궁창에 있지만, 그중 몇몇은 별을 바라보고 있어요.</p>
+          <footer className="mt-2 text-xs text-dim">Oscar Wilde</footer>
+        </blockquote>
         {offline && <p className="mt-6 text-sm text-bad">인터넷에 연결되어 있지 않아요. 연결한 뒤에 다시 열어 주세요</p>}
         {failed && (
           <p role="alert" className="mt-6 text-sm text-bad">
