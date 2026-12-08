@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 무엇을 만드는가
 개인용 영어 어휘 학습 PWA다. 요구사항 원본은 [SPEC.md](SPEC.md)이고, 앱 코드는 `app/`에 둔다.
-0. 첫 실행 프로필: 1단계 닉네임 → 2단계 생일(별자리 모양 선택기). 생일로 12별자리 캐릭터가 정해진다 (서버 로그인이 아님)
+0. 첫 실행 프로필: 1단계 닉네임 → 2단계 생일(별자리 모양 선택기). 생일로 12별자리 캐릭터가 정해진다 (로그인 화면 없음. 닉네임 중복은 서버로 확인)
 1. 대시보드: 출석, 일별·월별·연도별 진척률
 2. 단어 맞추기: 한↔영 양방향. 답을 확인하면 영어, 발음기호(IPA), 한국어를 표시한다
 3. 회화 빈칸 맞추기: 하·중·상은 빈칸 1·2·3개, 한↔영 양방향
@@ -14,8 +14,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 매번 지킬 것
 - 대상은 아이폰 Safari의 홈 화면 PWA다. Vibration API를 쓰지 않는다. 오답은 흔들림과 빨강, 정답은 canvas-confetti 폭죽과 초록으로 표시한다.
-- 오프라인에서 동작해야 한다. 단어와 문장은 앱에 내장하고, 외부 API를 호출하지 않는다.
-- 서버, 로그인, DB가 없다. 출석, 학습 기록, 닉네임은 localStorage나 IndexedDB에만 저장한다.
+- 오프라인에서 동작해야 한다. 단어와 문장은 앱에 내장한다. 서버는 **닉네임 중복 확인에만** 쓴다(첫 실행·닉네임 바꿀 때만 인터넷 필요).
+- 출석, 학습 기록, 닉네임, 생일은 기기(localStorage)에 저장한다. 서버(Supabase)에는 닉네임과 그 주인(익명 계정 id)만 둔다.
+- 서버: Supabase 프로젝트 `todo-english-app`(ref `erjyxpowscsgqttdbuts`). 앱 쪽 코드는 `src/lib/server.ts` 하나뿐이다. 연결 정보는 `app/.env.local`(git 제외, publishable 키만. secret 키 금지), 양식은 `app/.env.example`. 기기마다 익명 로그인으로 주인을 구분한다.
+- DB 변경은 `supabase/migrations/`에 SQL 파일을 추가하고 **Claude가 직접 적용**한다: `npx supabase@latest db push --remote --yes` (C:\myApp에서, CLI 로그인·link 완료 상태). 새 테이블에는 RLS와 `grant ... to authenticated`를 같이 넣는다(이 프로젝트는 권한이 자동으로 붙지 않는다).
 - 디자인은 시안 C **"밤하늘 별자리"**로 정했다(원본은 `design/c-constellation.html`). 색과 글꼴 토큰은 `app/src/index.css`의 `@theme`(night, star, lav, moon, dim, Gowun Dodum)만 쓴다. 출석한 날은 별(✦)이다. 모바일 우선, 한 손 조작(주요 버튼은 아래쪽)으로 만든다.
 - 두 퀴즈의 출제 방향과 정답·오답 효과는 공통 로직으로 묶는다.
 - 스택은 React + Vite + TypeScript, Tailwind CSS, Recharts다.
