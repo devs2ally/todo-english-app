@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { signInWith, type LoginProvider } from '../lib/server'
+import MeteorBackdrop from '../components/MeteorBackdrop'
 import { screenShell } from '../lib/ui'
 
 interface Props {
@@ -23,18 +24,14 @@ export default function LoginScreen({ offline }: Props) {
   }
 
   return (
-    <main className={screenShell}>
-      <div className="mt-24 flex flex-1 flex-col">
+    <main className={`${screenShell} relative`}>
+      <MeteorBackdrop />
+      <div className="relative mt-24 flex flex-1 flex-col">
         <h1 className="text-[34px] leading-[1.35]">
           별자리 영어
         </h1>
-        <blockquote className="mt-6 border-l border-lav/50 pl-4">
-          <p className="font-serif text-[19px] italic leading-relaxed text-star">
-            We are all in the gutter, but some of us are looking at the stars.
-          </p>
-          <p className="mt-2 text-sm text-dim">우리는 모두 시궁창에 있지만, 그중 몇몇은 별을 바라보고 있어요.</p>
-          <footer className="mt-2 text-xs text-dim">Oscar Wilde</footer>
-        </blockquote>
+        <p className="mt-6 text-[19px] leading-relaxed text-star">We are all in the gutter, but some of us are looking at the stars.</p>
+        <p className="mt-2 text-sm text-dim">우리는 모두 시궁창에 있지만, 그중 몇몇은 별을 바라보고 있어요.</p>
         {offline && <p className="mt-6 text-sm text-bad">인터넷에 연결되어 있지 않아요. 연결한 뒤에 다시 열어 주세요</p>}
         {failed && (
           <p role="alert" className="mt-6 text-sm text-bad">
@@ -42,7 +39,7 @@ export default function LoginScreen({ offline }: Props) {
           </p>
         )}
       </div>
-      <div className="mt-auto grid gap-3">
+      <div className="relative mt-auto grid gap-3">
         <button
           data-enter
           type="button"
