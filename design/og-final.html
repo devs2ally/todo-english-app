@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>별자리 영어 썸네일</title>
+<link rel="stylesheet" href="../app/node_modules/@fontsource/hahmlet/korean-300.css">
+<link rel="stylesheet" href="../app/node_modules/@fontsource/hahmlet/korean-400.css">
+<link rel="stylesheet" href="../app/node_modules/@fontsource/hahmlet/korean-600.css">
+<link rel="stylesheet" href="../app/node_modules/@fontsource/hahmlet/latin-300.css">
+<link rel="stylesheet" href="../app/node_modules/@fontsource/hahmlet/latin-400.css">
+<link rel="stylesheet" href="../app/node_modules/@fontsource/hahmlet/latin-600.css">
+<style>
+:root{--night:#110e22;--night-2:#1d1838;--star:#f4efe1;--moon:#e9c77b;--dim:#6e6890}
+*{box-sizing:border-box;margin:0}
+body{background:#07050f;color:var(--star);font-family:"Hahmlet",system-ui,sans-serif;font-weight:300;padding:40px 24px 80px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+.cap{font-size:18px;margin-bottom:12px;color:var(--star)}
+.cap b{font-weight:600;color:var(--moon);margin-right:10px}
+.cap span{color:#a9a3c4}
+.og{position:relative;width:1200px;height:630px;overflow:hidden;border-radius:6px;
+  background:radial-gradient(110% 80% at 50% 0%,#241d4a 0%,var(--night) 62%);isolation:isolate}
+.og svg.bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.gold{color:var(--moon)}
+.title{font-weight:600;letter-spacing:-.01em}
+.sub{font-weight:300;color:var(--star);opacity:.85}
+
+/* 1 아이콘 */
+.o1{display:flex;align-items:center;padding:0 110px;gap:80px}
+.o1 img{width:380px;height:380px;border-radius:84px;box-shadow:0 0 0 1px #e9c77b33,0 30px 80px #0008}
+.o1 .title{font-size:112px;line-height:1.1}
+.o1 .sub{font-size:38px;margin-top:26px;line-height:1.4}
+
+/* 2 글자 별자리 */
+.o2 svg.fg{position:absolute;inset:0;width:100%;height:100%}
+.o2 .t{position:absolute;left:0;right:0;top:238px;display:flex;justify-content:center;gap:34px;font-size:210px;font-weight:600;line-height:1}
+.o2 .t span{display:block;width:230px;text-align:center}
+.o2 .sub{position:absolute;left:0;right:0;bottom:62px;text-align:center;font-size:36px}
+
+/* 3 별똥별 */
+.o3 .title{position:absolute;left:96px;bottom:104px;font-size:132px;line-height:1.05}
+.o3 .sub{position:absolute;left:100px;bottom:52px;font-size:34px}
+.o3 svg.fg{position:absolute;inset:0;width:100%;height:100%}
+
+/* 4 트로피 */
+.o4 .l{position:absolute;left:90px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+.o4 .title{font-size:104px;line-height:1.1}
+.o4 .sub{font-size:34px;margin-top:22px;line-height:1.45}
+.o4 svg.fg{position:absolute;right:0;top:0;width:680px;height:630px}
+.o4 text{font-family:"Hahmlet";font-weight:400;fill:var(--star);font-size:22px}
+
+/* 5 단어 별자리 */
+.o5 svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.w{position:absolute;padding:14px 22px 16px;border:1px solid #e9c77b55;border-radius:14px;background:#17133399;backdrop-filter:blur(2px)}
+.w .e{font-size:44px;font-weight:600;line-height:1.1}
+.w .k{font-size:22px;opacity:.75;margin-top:6px}
+.w.g{border-color:var(--moon)}
+.w.g .e{color:var(--moon)}
+.o5 .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:560px}
+.o5 .c .title{font-size:104px;line-height:1.1}
+.o5 .c .sub{font-size:30px;margin-top:14px}
+
+body{padding:0!important;background:#110e22}
+.wrap{gap:0!important;max-width:none!important;margin:0!important}
+section{display:none}
+section:has(.o5){display:block}
+.cap{display:none}
+.og{border-radius:0!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1 -->
+<section>
+  <p class="cap"><b>1</b>앱 아이콘을 크게 놓고 오른쪽에 이름과 소개를 적은 안</p>
+  <div class="og o1">
+    <svg class="bg" data-stars="40" data-seed="3"></svg>
+    <img src="../app/public/icon-512.png" alt="">
+    <div>
+      <div class="title">영어 공부</div>
+      <div class="sub">하루 한 별,<br>출퇴근길 영어 어휘</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section>
+  <p class="cap"><b>2</b>글자 위에 별을 잇는 선이 지나가서 이름이 곧 별자리가 되는 안</p>
+  <div class="og o2">
+    <svg class="bg" data-stars="70" data-seed="11"></svg>
+    <svg class="fg" viewBox="0 0 1200 630" id="s2"></svg>
+    <div class="t"><span>영</span><span>어</span><span>공</span><span>부</span></div>
+    <div class="sub">하루 한 별, 출퇴근길 영어 어휘</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section>
+  <p class="cap"><b>3</b>별똥별이 대각선으로 가로지르고 이름은 왼쪽 아래에 크게 내려앉은 안</p>
+  <div class="og o3">
+    <svg class="bg" data-stars="90" data-seed="21"></svg>
+    <svg class="fg" viewBox="0 0 1200 630">
+      <defs>
+        <linearGradient id="tail" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0" stop-color="#f4efe1" stop-opacity=".95"/>
+          <stop offset=".25" stop-color="#e9c77b" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#e9c77b" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g transform="translate(900 150) rotate(28)">
+        <path d="M0 0 L-560 -3 L-560 3 Z" fill="url(#tail)" transform="translate(0 0)"/>
+        <path d="M0 0 L-380 -14 L-380 14 Z" fill="url(#tail)" opacity=".35"/>
+      </g>
+      <g transform="translate(900 150)">
+        <circle r="9" fill="#f4efe1"/><circle r="22" fill="#e9c77b" opacity=".18"/>
+      </g>
+      <g stroke="#e9c77b" stroke-width="1.2" opacity=".5" fill="none" stroke-dasharray="3 8">
+        <path d="M1010 330 L1090 420 L1030 520"/>
+      </g>
+      <g fill="#f4efe1"><circle cx="1010" cy="330" r="4"/><circle cx="1090" cy="420" r="3"/><circle cx="1030" cy="520" r="4.5"/></g>
+    </svg>
+    <div class="title">영어 공부</div>
+    <div class="sub">하루 한 별, 출퇴근길 영어 어휘</div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section>
+  <p class="cap"><b>4</b>365·730·1095일에 완성되는 왕관, 트로피, 롱소드 별자리를 나란히 세운 안</p>
+  <div class="og o4">
+    <svg class="bg" data-stars="60" data-seed="33"></svg>
+    <div class="l">
+      <div class="title">영어 공부</div>
+      <div class="sub">하루 한 별,<br>출퇴근길 영어 어휘</div>
+    </div>
+    <svg class="fg" viewBox="0 0 680 630" id="s4"></svg>
+  </div>
+</section>
+
+<!-- 5 -->
+<section>
+  <p class="cap"><b>5</b>단어 카드들이 밤하늘에 흩어져 선으로 이어지고 가운데에 이름이 놓인 안</p>
+  <div class="og o5">
+    <svg class="bg" data-stars="50" data-seed="47"></svg>
+    <svg class="lines" viewBox="0 0 1200 630" id="s5"></svg>
+    <div class="w g" style="left:70px;top:70px"><div class="e">commute</div><div class="k">출퇴근하다</div></div>
+    <div class="w" style="left:370px;top:44px"><div class="e" style="font-size:34px">star</div><div class="k">별</div></div>
+    <div class="w" style="left:880px;top:62px"><div class="e">habit</div><div class="k">습관</div></div>
+    <div class="w" style="left:48px;top:270px"><div class="e" style="font-size:34px">daily</div><div class="k">매일의</div></div>
+    <div class="w" style="left:960px;top:270px"><div class="e" style="font-size:34px">grow</div><div class="k">자라다</div></div>
+    <div class="w" style="left:90px;top:466px"><div class="e" style="font-size:34px">train</div><div class="k">기차</div></div>
+    <div class="w g" style="left:800px;top:462px"><div class="e">vocabulary</div><div class="k">어휘</div></div>
+    <div class="w" style="left:420px;top:508px"><div class="e" style="font-size:34px">sky</div><div class="k">하늘</div></div>
+    <div class="c"><div class="title">별자리 영어</div><div class="sub">하루 한 별, 출퇴근길 영어 어휘</div></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+// 바탕 별: 시드 고정(항상 같은 모양), 작고 흐리게
+document.querySelectorAll('svg.bg').forEach(svg=>{
+  svg.setAttribute('viewBox','0 0 1200 630');
+  let s=+svg.dataset.seed, n=+svg.dataset.stars, out='';
+  const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<n;i++){
+    const x=r()*1200,y=r()*630,big=r()>.9;
+    out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?1.9:r()*.9+.6}" fill="${big?'#e9c77b':'#f4efe1'}" opacity="${(r()*.35+.15).toFixed(2)}"/>`;
+  }
+  svg.innerHTML=out;
+});
+const NS='http://www.w3.org/2000/svg';
+function shape(svg,pts,{ox=0,oy=0,k=1,close=false,starIdx=null,r=5}={}){
+  const P=pts.map(([x,y])=>[ox+x*k,oy+y*k]);
+  let d='M'+P.map(p=>p.join(' ')).join(' L')+(close?' Z':'');
+  let h=`<path d="${d}" fill="none" stroke="#e9c77b" stroke-width="2" stroke-linejoin="round" opacity=".7"/>`;
+  P.forEach((p,i)=>{ if(!starIdx||starIdx.includes(i)) h+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#f4efe1"/><circle cx="${p[0]}" cy="${p[1]}" r="${r*2.6}" fill="#e9c77b" opacity=".12"/>`;});
+  svg.insertAdjacentHTML('beforeend',h);
+}
+// 2: 글자 사이를 지나는 별자리 선 (글자 위쪽을 잇는 지그재그)
+(()=>{
+  const s=document.getElementById('s2');
+  const pts=[[120,150],[300,95],[470,175],[620,92],[760,170],[930,100],[1090,160]];
+  shape(s,pts,{r:5});
+  // 글자 아래로 내려오는 보조선
+  s.insertAdjacentHTML('beforeend','<g stroke="#f4efe1" stroke-opacity=".25" stroke-dasharray="3 8" fill="none"><path d="M300 95 L360 238"/><path d="M620 92 L600 238"/><path d="M930 100 L840 238"/></g>');
+})();
+// 4: 왕관, 트로피, 롱소드
+(()=>{
+  const s=document.getElementById('s4');
+  shape(s,[[0,80],[8,8],[56,48],[86,0],[116,48],[164,8],[172,80]],{ox:24,oy:300,k:1,close:true});
+  const T=262,TY=190,k=1.1;
+  shape(s,[[0,0],[160,0],[150,60],[120,95],[88,112],[88,150],[50,172],[126,172],[88,150]],{ox:T,oy:TY,k,starIdx:[0,1,2,3,5,6,7]});
+  shape(s,[[0,12],[-28,18],[-24,52],[12,62]],{ox:T,oy:TY,k,starIdx:[1,2],r:3.5});
+  shape(s,[[160,12],[188,18],[184,52],[148,62]],{ox:T,oy:TY,k,starIdx:[1,2],r:3.5});
+  shape(s,[[0,0],[16,26],[16,200],[46,212],[46,226],[16,226],[16,262],[22,288],[-22,288],[-16,262],[-16,226],[-46,226],[-46,212],[-16,200],[-16,26]],{ox:580,oy:150,k:1.05,close:true,starIdx:[0,2,3,4,7,8,11,12]});
+  s.insertAdjacentHTML('beforeend','<path d="M580 180 L580 350" stroke="#e9c77b" stroke-width="1.4" stroke-dasharray="2 7" opacity=".5"/>');
+  const L=(x,a,b)=>`<text x="${x}" y="500" text-anchor="middle">${a}</text><text x="${x}" y="532" text-anchor="middle" style="font-size:16px;opacity:.55">${b}</text>`;
+  s.insertAdjacentHTML('beforeend',L(110,'365일','왕관')+L(366,'730일','트로피')+L(580,'1095일','롱소드'));
+})();
+// 5: 카드 사이 이음선 (카드 중심 근처)
+(()=>{
+  const s=document.getElementById('s5');
+  const c=[[170,110],[440,90],[950,100],[120,310],[1030,310],[170,510],[900,505],[480,545]];
+  const edges=[[0,1],[1,2],[0,3],[3,5],[5,7],[7,6],[6,4],[4,2],[1,7]];
+  let h='<g stroke="#e9c77b" stroke-opacity=".38" stroke-width="1.4" stroke-dasharray="3 7" fill="none">';
+  edges.forEach(([a,b])=>h+=`<path d="M${c[a].join(' ')} L${c[b].join(' ')}"/>`);
+  h+='</g>';
+  s.innerHTML=h;
+})();
+</script>
+</body>
+</html>

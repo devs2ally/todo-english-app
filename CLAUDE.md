@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 무엇을 만드는가
 개인용 영어 어휘 학습 PWA "별자리 영어"다. 요구사항 원본은 [SPEC.md](SPEC.md)이고, 앱 코드는 `app/`에 둔다.
-0. 첫 실행 프로필: 1단계 닉네임 → 2단계 생일(별자리 모양 선택기). 생일로 12별자리 캐릭터가 정해진다 (로그인 화면 없음. 닉네임 중복은 서버로 확인)
+0. 첫 실행 프로필: 1단계 닉네임 → 2단계 생일(별자리 모양 선택기). 생일로 12별자리 캐릭터가 정해진다 (그 전에 구글 로그인 화면이 한 번 나온다. 닉네임 중복은 서버로 확인)
 1. 대시보드: 출석, 일별·월별·연도별 진척률
 2. 단어 맞추기: 한↔영 양방향. 답을 확인하면 영어, 발음기호(IPA), 한국어를 표시한다
 3. 회화 빈칸 맞추기: 하·중·상은 빈칸 1·2·3개, 한↔영 양방향
@@ -15,8 +15,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 매번 지킬 것
 - 대상은 아이폰 Safari의 홈 화면 PWA다. Vibration API를 쓰지 않는다. 오답은 흔들림과 빨강, 정답은 canvas-confetti 폭죽과 초록으로 표시한다.
 - 오프라인에서 동작해야 한다. 단어와 문장은 앱에 내장한다. 서버는 **닉네임 중복 확인과 기록 자동 백업**에 쓴다. 학습은 인터넷 없이 되고, 기록은 연결될 때 올라간다.
-- 출석, 학습 기록, 닉네임, 생일, 난이도는 기기(localStorage)에 저장하고, 바뀔 때마다 서버(`user_data` 테이블, 익명 계정 한 줄)에도 자동으로 올린다(`lib/sync.ts`, 닉네임이 없는 빈 기기는 올리지 않는다). 앱을 지워 기기 기록이 사라지면 닉네임 입력 화면에서 "같은 닉네임 + 생일"로 이어받는다(`recover_account` 함수가 옛 계정의 닉네임·기록을 지금 계정으로 옮긴다). 세션이 남아 있으면 시작할 때 서버에서 자동으로 되살린다. 한계: 닉네임과 생일을 아는 사람은 이어받을 수 있고, 시도 횟수 제한은 없다.
-- 서버: Supabase 프로젝트 `todo-english-app`(ref `erjyxpowscsgqttdbuts`). 앱 쪽 코드는 `src/lib/server.ts` 하나뿐이다. 연결 정보는 `app/.env.local`(git 제외, publishable 키만. secret 키 금지), 양식은 `app/.env.example`. 기기마다 익명 로그인으로 주인을 구분한다.
+- 출석, 학습 기록, 닉네임, 생일, 난이도는 기기(localStorage)에 저장하고, 바뀔 때마다 서버(`user_data` 테이블, 구글 계정 한 줄)에도 자동으로 올린다(`lib/sync.ts`, 닉네임이 없는 빈 기기는 올리지 않는다). 로그인은 구글(Supabase Auth)이고 세션은 기기에 남는다(`App.tsx`의 `auth` 상태, `pages/LoginScreen`). 앱을 지우거나 기기를 바꿔도 같은 구글 계정으로 로그인하면 서버 기록을 되살린다(`restoreFromServer`). 인터넷이 없을 때 기기에 기록이 있으면 로그인 없이 쓴다.
+- 서버: Supabase 프로젝트 `todo-english-app`(ref `erjyxpowscsgqttdbuts`). 앱 쪽 코드는 `src/lib/server.ts` 하나뿐이다. 연결 정보는 `app/.env.local`(git 제외, publishable 키만. secret 키 금지), 양식은 `app/.env.example`. 구글 계정(`auth.uid()`)으로 주인을 구분한다.
 - DB 변경은 `supabase/migrations/`에 SQL 파일을 추가하고 **Claude가 직접 적용**한다: `npx supabase@latest db push --remote --yes` (C:\myApp에서, CLI 로그인·link 완료 상태). 새 테이블에는 RLS와 `grant ... to authenticated`를 같이 넣는다(이 프로젝트는 권한이 자동으로 붙지 않는다).
 - 디자인은 시안 C **"밤하늘 별자리"**로 정했다(원본은 `design/c-constellation.html`). 색과 글꼴 토큰은 `app/src/index.css`의 `@theme`(night, star, lav, moon, dim, Hahmlet(함렛))만 쓴다. `lav`는 이름만 남고 값은 금색이다(보라색은 쓰지 않는다). 출석한 날은 별(✦)이다. 모바일 우선, 한 손 조작(주요 버튼은 아래쪽)으로 만든다.
 - 두 퀴즈의 출제 방향과 정답·오답 효과는 공통 로직으로 묶는다.
@@ -37,7 +37,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 주의: 홈 화면 추가와 오프라인(service worker)은 HTTPS가 필요하다. 이 두 기능은 배포 주소에서 확인한다.
 
 ## 만들지 않을 것 (1차)
-앱스토어 출시, 음성(TTS), 단어·문장 추가와 편집, 오답노트, 게임 요소, 로그인. (단어 복습하기는 만들었다.) 요청이 없으면 먼저 만들지 않는다.
+앱스토어 출시, 음성(TTS), 단어·문장 추가와 편집, 오답노트, 게임 요소. (단어 복습하기는 만들었다.) 요청이 없으면 먼저 만들지 않는다.
 
 ## 상태
 1차 핵심 화면(닉네임, 대시보드, 난이도, 학습 메뉴, 단어 맞추기, 회화 빈칸)을 모두 구현했다. PWA 설정(manifest, service worker, 글꼴 오프라인)은 만들었다(`vite.config.ts`의 vite-plugin-pwa, 아이콘은 `app/public`, 글꼴은 `@fontsource/hahmlet`). 배포는 아직 없다. 배포 주소가 `/`가 아닌 하위 경로면 `base`·manifest `start_url`·`scope`를 맞춘다.

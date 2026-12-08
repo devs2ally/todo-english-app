@@ -1,6 +1,6 @@
 // 기기의 기록을 서버(Supabase)에 자동으로 맞춰 두는 곳.
 // 기록이 바뀌면 잠시 뒤 통째로 올리고, 앱을 지웠다 다시 깔았을 때는 서버에서 되살린다.
-import { hasSession, pullData, pushData, recoverAccount, serverReady } from './server'
+import { hasSession, pullData, pushData, serverReady } from './server'
 import { readAllLocal, readNickname, setWriteListener, writeAllLocal } from './storage'
 
 const DELAY_MS = 1500
@@ -39,12 +39,4 @@ export async function restoreFromServer(): Promise<boolean> {
   if (!data || !data['tea.nickname']) return false
   writeAllLocal(data)
   return true
-}
-
-/** 닉네임과 생일로 예전 기록을 이어받는다 */
-export async function recoverWithBirthday(name: string, month: number, day: number): Promise<'ok' | 'nomatch' | 'offline'> {
-  const r = await recoverAccount(name, month, day)
-  if (r === 'nomatch' || r === 'offline') return r
-  writeAllLocal(r)
-  return 'ok'
 }

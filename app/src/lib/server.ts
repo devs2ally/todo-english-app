@@ -1,6 +1,5 @@
-// 서버(Supabase)와 이야기하는 곳은 이 파일 하나다. 지금은 닉네임 중복 확인에만 쓴다.
-// 기기마다 익명 계정을 하나 만들어 "이 닉네임의 주인"을 구분한다(앱에 로그인 화면은 없다).
-// 세션은 supabase-js가 직접 localStorage(sb-* 키)에 저장한다.
+// 서버(Supabase)와 이야기하는 곳은 이 파일 하나다: 구글 로그인, 닉네임 중복 확인, 기록 저장.
+// 로그인 세션은 supabase-js가 localStorage(sb-* 키)에 저장하고 만료되기 전에 알아서 갱신한다.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -17,12 +16,36 @@ export type NicknameCheck =
   | { status: 'offline' } // 인터넷이 없거나 서버에 닿지 못함
   | { status: 'skipped' } // 서버 연결 정보가 없음
 
+/** 로그인된 계정의 id. 로그인이 안 되어 있으면 오류 */
 async function ensureUser(client: SupabaseClient): Promise<string> {
   const { data } = await client.auth.getSession()
   if (data.session) return data.session.user.id
-  const { data: signed, error } = await client.auth.signInAnonymously()
-  if (error || !signed.user) throw error ?? new Error('익명 로그인 실패')
-  return signed.user.id
+  throw new Error('로그인이 필요해요')
+}
+
+export type SignInState = 'in' | 'out' | 'offline'
+
+/** 로그인 상태. 인터넷이 없어서 확인할 수 없으면 offline(기기에 기록이 있으면 계속 쓸 수 있다) */
+export async function getSignInState(): Promise<SignInState> {
+  if (!supabase) return 'in'
+  try {
+    const { data } = await supabase.auth.getSession()
+    if (data.session) return 'in'
+  } catch {
+    // 아래에서 처리
+  }
+  return typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'out'
+}
+
+/** 구글 로그인 화면으로 이동한다(돌아오면 세션이 저장된다) */
+export async function signInWithGoogle(): Promise<boolean> {
+  if (!supabase) return false
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } })
+  return !error
+}
+
+export async function signOut(): Promise<void> {
+  await supabase?.auth.signOut()
 }
 
 /** 다른 사람이 이미 쓰는 닉네임인지 확인한다 */
@@ -58,7 +81,7 @@ export async function claimNickname(name: string): Promise<NicknameCheck> {
 
 export type UserData = Record<string, unknown>
 
-/** 이 기기에 로그인된 익명 계정이 있는지(새로 만들지는 않는다) */
+/** 이 기기에 로그인된 계정이 있는지 */
 export async function hasSession(): Promise<boolean> {
   if (!supabase) return false
   try {
@@ -91,18 +114,5 @@ export async function pullData(): Promise<UserData | null> {
     return data.data as UserData
   } catch {
     return null
-  }
-}
-
-/** 닉네임과 생일이 맞으면 예전 계정의 닉네임·기록을 이 기기 계정으로 옮기고 기록을 돌려준다 */
-export async function recoverAccount(name: string, month: number, day: number): Promise<UserData | 'nomatch' | 'offline'> {
-  if (!supabase) return 'offline'
-  try {
-    await ensureUser(supabase)
-    const { data, error } = await supabase.rpc('recover_account', { p_name: name.trim(), p_month: month, p_day: day })
-    if (error) throw error
-    return data ? (data as UserData) : 'nomatch'
-  } catch {
-    return 'offline'
   }
 }

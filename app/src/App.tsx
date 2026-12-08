@@ -5,12 +5,13 @@ import { createDemoData, isDemoMode } from './lib/demo'
 import { getLevel, setLevel, type Level } from './lib/level'
 import { DEFAULT_NICKNAME, getSavedNickname, setNickname } from './lib/nickname'
 import { restoreFromServer } from './lib/sync'
-import { serverReady } from './lib/server'
+import { getSignInState, serverReady } from './lib/server'
 import { DEFAULT_GOAL, getAttendance, getSessions, markAttendance, readGoal, saveGoal, type DailyGoal, type StudyData } from './lib/storage'
 import Dashboard from './pages/Dashboard'
 import CharacterSheet from './pages/CharacterSheet'
 import ListenQuiz from './pages/ListenQuiz'
 import GoalSetup from './pages/GoalSetup'
+import LoginScreen from './pages/LoginScreen'
 import LevelSetup from './pages/LevelSetup'
 import BirthdayStep from './pages/BirthdayStep'
 import NicknameStep from './pages/NicknameStep'
@@ -56,23 +57,37 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('dashboard')
   // 난이도를 어디서 열었는지: 메뉴에서 열면 메뉴로, 대시보드에서 열면 대시보드로 돌아간다
   const [levelFrom, setLevelFrom] = useState<'menu' | 'dashboard'>('menu')
-  // 기기에 기록이 없는데 로그인이 남아 있으면 서버에서 되살리는 동안 잠깐 기다린다
-  const [restoring, setRestoring] = useState(() => !demo && serverReady && getSavedNickname() === null)
+  // 로그인 확인: 로그인(세션)이 없으면 구글 로그인 화면, 로그인했는데 기기가 비어 있으면 서버에서 기록을 되살린다.
+  // 인터넷이 없을 때 기기에 기록이 있으면 로그인 없이 그대로 쓴다.
+  const [auth, setAuth] = useState<'checking' | 'in' | 'out' | 'offline'>(() => (demo || !serverReady ? 'in' : 'checking'))
+  const [restoring, setRestoring] = useState(false)
   useEffect(() => {
-    if (!restoring) return
+    if (auth !== 'checking') return
     let alive = true
-    const timeout = new Promise<boolean>((r) => setTimeout(() => r(false), 4000))
-    void Promise.race([restoreFromServer(), timeout]).then((restored) => {
+    void getSignInState().then(async (s) => {
+      if (!alive) return
+      if (s === 'offline' && getSavedNickname() !== null) return setAuth('in')
+      if (s !== 'in') return setAuth(s)
+      if (getSavedNickname() !== null) return setAuth('in')
+      setRestoring(true)
+      const timeout = new Promise<boolean>((r) => setTimeout(() => r(false), 4000))
+      const restored = await Promise.race([restoreFromServer(), timeout])
       if (!alive) return
       if (restored) window.location.reload()
-      else setRestoring(false)
+      else {
+        setRestoring(false)
+        setAuth('in')
+      }
     })
     return () => {
       alive = false
     }
-  }, [restoring])
+  }, [auth])
 
-  if (restoring) return <main className="screen-in grid min-h-dvh place-items-center text-sm text-dim">기록을 확인하고 있어요</main>
+  if (auth === 'checking' || restoring) {
+    return <main className="screen-in grid min-h-dvh place-items-center text-sm text-dim">{restoring ? '기록을 확인하고 있어요' : '잠시만 기다려 주세요'}</main>
+  }
+  if (auth === 'out' || auth === 'offline') return <LoginScreen offline={auth === 'offline'} />
 
   // 1단계 닉네임 → 2단계 생일. 처음이면 꼭 거치고, 대시보드에서 바꿀 때도 같은 순서. 샘플 모드는 건너뛴다.
   const editing = birthday !== null && nickname !== null
