@@ -55,3 +55,54 @@ export async function claimNickname(name: string): Promise<NicknameCheck> {
     return { status: 'offline' }
   }
 }
+
+export type UserData = Record<string, unknown>
+
+/** 이 기기에 로그인된 익명 계정이 있는지(새로 만들지는 않는다) */
+export async function hasSession(): Promise<boolean> {
+  if (!supabase) return false
+  try {
+    const { data } = await supabase.auth.getSession()
+    return data.session !== null
+  } catch {
+    return false
+  }
+}
+
+/** 기기의 기록 전체를 서버에 올린다(덮어쓴다) */
+export async function pushData(data: UserData): Promise<boolean> {
+  if (!supabase) return false
+  try {
+    const owner = await ensureUser(supabase)
+    const { error } = await supabase.from('user_data').upsert({ owner, data, updated_at: new Date().toISOString() }, { onConflict: 'owner' })
+    return !error
+  } catch {
+    return false
+  }
+}
+
+/** 내 계정에 저장된 기록. 없거나 가져오지 못하면 null */
+export async function pullData(): Promise<UserData | null> {
+  if (!supabase) return null
+  try {
+    const owner = await ensureUser(supabase)
+    const { data, error } = await supabase.from('user_data').select('data').eq('owner', owner).maybeSingle()
+    if (error || !data) return null
+    return data.data as UserData
+  } catch {
+    return null
+  }
+}
+
+/** 닉네임과 생일이 맞으면 예전 계정의 닉네임·기록을 이 기기 계정으로 옮기고 기록을 돌려준다 */
+export async function recoverAccount(name: string, month: number, day: number): Promise<UserData | 'nomatch' | 'offline'> {
+  if (!supabase) return 'offline'
+  try {
+    await ensureUser(supabase)
+    const { data, error } = await supabase.rpc('recover_account', { p_name: name.trim(), p_month: month, p_day: day })
+    if (error) throw error
+    return data ? (data as UserData) : 'nomatch'
+  } catch {
+    return 'offline'
+  }
+}

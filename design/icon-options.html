@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>앱 아이콘 시안 5개</title>
+<style>
+  :root { --night:#110E22; --gold:#e9c77b; --ivory:#f4efe1; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#0b0919; color:#f4efe1; font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif; padding:32px 20px 56px; }
+  h1 { font-size:20px; font-weight:400; margin:0 0 4px; }
+  p.sub { margin:0 0 28px; color:#9a94bf; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:28px 22px; max-width:1180px; }
+  figure { margin:0; }
+  figure svg.big { width:100%; max-width:210px; height:auto; display:block; border-radius:23%; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  figcaption { margin-top:12px; font-size:15px; }
+  figcaption small { display:block; color:#9a94bf; font-size:12.5px; margin-top:3px; line-height:1.5; }
+  .home { margin-top:44px; padding:22px; border-radius:26px; background:linear-gradient(160deg,#27425f,#3a2d52); max-width:1180px; }
+  .home h2 { margin:0 0 16px; font-size:14px; font-weight:400; color:#dfe6f2; }
+  .row { display:flex; gap:22px; flex-wrap:wrap; }
+  .row div { text-align:center; font-size:11px; color:#fff; width:64px; }
+  .row svg { width:60px; height:60px; border-radius:23%; display:block; margin:0 auto 6px; }
+</style>
+</head>
+<body>
+<h1>앱 아이콘 시안 5개</h1>
+<p class="sub">홈 화면에서 작게 보일 때도 알아볼 수 있는지가 기준이에요. 번지는 빛과 반짝이 별은 뺐어요.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- 4갈래 별 -->
+    <symbol id="spark" viewBox="-100 -100 200 200"><path d="M0,-100 Q14,-14 100,0 Q14,14 0,100 Q-14,14 -100,0 Q-14,-14 0,-100Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="grid" id="grid"></div>
+
+<div class="home"><h2>홈 화면에서 보면 (60px)</h2><div class="row" id="row"></div></div>
+
+<script>
+const N = '#110E22', G = '#e9c77b', I = '#f4efe1';
+const bg = `<rect width="512" height="512" fill="${N}"/>`;
+const spark = (x,y,r,c) => `<use href="#spark" x="${x-r}" y="${y-r}" width="${r*2}" height="${r*2}" fill="${c}"/>`;
+const dot = (x,y,r,c,o=1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`;
+
+const icons = [
+ { name:'1. 별자리 A', note:'별 다섯 개를 이어 영어 A를 만들었어요. 밤하늘 별자리 컨셉 그대로, 글자가 한눈에 보여요.',
+   svg: bg +
+   `<g stroke="${G}" stroke-width="12" stroke-linecap="round" fill="none"><path d="M138 410 L256 112 L374 410"/><path d="M190 300 H322"/></g>` +
+   dot(138,410,24,I) + dot(374,410,24,I) + dot(190,300,17,I) + dot(322,300,17,I) + spark(256,112,50,G) +
+   dot(92,150,6,I,.7)+dot(420,128,8,I,.6)+dot(436,290,5,I,.5)+dot(76,300,5,I,.5)+dot(330,60,5,I,.6) },
+ { name:'2. 단어 카드', note:'단어장 카드 두 장을 겹쳐 놓은 모양이에요. 앞 카드에 "Aa"가 크게 있어서 영어 공부 앱이라는 게 바로 보여요.',
+   svg: bg +
+   `<g transform="rotate(9 256 266)"><rect x="118" y="112" width="276" height="310" rx="30" fill="${G}"/></g>` +
+   `<g transform="rotate(-7 256 266)"><rect x="112" y="98" width="276" height="310" rx="30" fill="${I}"/>` +
+   `<text x="250" y="292" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="168" font-weight="700" fill="${N}">Aa</text>` +
+   `<rect x="190" y="332" width="120" height="10" rx="5" fill="${G}"/></g>` },
+ { name:'3. 별이 점인 i', note:'알파벳 소문자 i의 점을 별로 바꿨어요. 가장 단순해서 작게 봐도 또렷하고, 앱 이름 "영어"의 i와도 닿아 있어요.',
+   svg: bg +
+   `<rect x="214" y="224" width="84" height="214" rx="22" fill="${I}"/>` +
+   `<rect x="176" y="404" width="160" height="34" rx="12" fill="${I}"/><rect x="176" y="224" width="52" height="30" rx="10" fill="${I}"/>` +
+   spark(256,128,72,G) },
+ { name:'4. 지하철 창문', note:'출퇴근길 지하철 창문 안에 별자리가 떠 있어요. 금색 테두리와 둥근 윗부분이 "한 칸짜리 창"처럼 보여요.',
+   svg: bg +
+   `<path d="M122 440 V230 a134 134 0 0 1 268 0 V440 Z" fill="#1c1738" stroke="${G}" stroke-width="14" stroke-linejoin="round"/>` +
+   `<g stroke="${I}" stroke-width="5" opacity=".75" stroke-linecap="round" fill="none"><path d="M190 190 L256 150 L330 214 L290 300"/><path d="M190 190 L206 296"/></g>` +
+   dot(190,190,11,I)+dot(256,150,13,I)+dot(330,214,11,I)+dot(290,300,10,I)+dot(206,296,9,I)+spark(256,150,30,G) +
+   `<rect x="94" y="440" width="324" height="16" rx="8" fill="${G}"/>` },
+ { name:'5. 펼친 책에서 뜨는 별', note:'펼친 책 가운데에서 작은 별자리가 올라와요. "읽고 외우면 내 별이 된다"는 뜻이에요.',
+   svg: bg +
+   `<path d="M256 392 C220 360 150 352 96 366 V222 C150 208 220 216 256 250 Z" fill="${I}"/>` +
+   `<path d="M256 392 C292 360 362 352 416 366 V222 C362 208 292 216 256 250 Z" fill="${G}"/>` +
+   `<path d="M256 250 V392" stroke="${N}" stroke-width="6"/>` +
+   `<g stroke="${I}" stroke-width="5" opacity=".8" stroke-linecap="round" fill="none"><path d="M256 196 L204 138 L256 84"/><path d="M256 196 L308 150"/></g>` +
+   dot(204,138,10,I)+dot(308,150,10,I)+spark(256,84,38,G)+dot(256,196,10,G) }
+];
+const grid = document.getElementById('grid'), row = document.getElementById('row');
+icons.forEach((ic,i) => {
+  const wrap = (cls) => `<svg class="${cls}" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">${ic.svg}</svg>`;
+  grid.insertAdjacentHTML('beforeend', `<figure>${wrap('big')}<figcaption>${ic.name}<small>${ic.note}</small></figcaption></figure>`);
+  row.insertAdjacentHTML('beforeend', `<div>${wrap('')}영어 공부<br>${i+1}</div>`);
+});
+</script>
+</body>
+</html>

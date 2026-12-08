@@ -4,6 +4,7 @@ import Constellation from '../components/Constellation'
 import Greeting from '../components/Greeting'
 import ProgressChart from '../components/ProgressChart'
 import SummaryCards from '../components/SummaryCards'
+import { btnSecondary } from '../lib/ui'
 import { toDateKey } from '../lib/date'
 import { getAccuracy, getClearedDays, getMonthAttendance, getStreak, getTodaySolved } from '../lib/stats'
 import type { StudyData } from '../lib/storage'
@@ -17,9 +18,10 @@ interface Props {
   demo: boolean
   onEditProfile?: () => void
   onAttend: () => void
+  onViewCharacters: () => void
 }
 
-export default function Dashboard({ nickname, zodiac, today, data, demo, onEditProfile, onAttend }: Props) {
+export default function Dashboard({ nickname, zodiac, today, data, demo, onEditProfile, onAttend, onViewCharacters }: Props) {
   const { attendance, sessions } = data
   const attendedToday = attendance.includes(toDateKey(today))
   const streak = getStreak(attendance, today)
@@ -33,6 +35,9 @@ export default function Dashboard({ nickname, zodiac, today, data, demo, onEditP
         <p className="mb-4 rounded-full bg-moon/10 px-3 py-1.5 text-center text-xs text-moon">샘플 기록을 보여주고 있어요</p>
       )}
       <Greeting nickname={nickname} zodiac={zodiac} today={today} streak={streak} attendedToday={attendedToday} clearedToday={cleared.has(toDateKey(today))} onEditProfile={onEditProfile} />
+      <button type="button" onClick={onViewCharacters} className={`${btnSecondary} mt-4 w-full py-2.5 text-sm`}>
+        캐릭터 보러가기
+      </button>
       <Constellation attendance={attendance} attendedToday={attendedToday} cleared={cleared} today={today} zodiac={zodiac} />
       <SummaryCards
         todaySolved={getTodaySolved(sessions, today)}

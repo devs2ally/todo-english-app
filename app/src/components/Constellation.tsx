@@ -85,12 +85,12 @@ const PLANETS: { name: string; kind: PlanetKind; r: number; size: number; speed:
 ]
 
 const ORBIT_Y = 120 // 행성 궤도 높이
-const SHAPE_Y = -170 // 출석 별자리(왕관·트로피·검) 높이
+const SHAPE_Y = -170 // 출석 별자리(왕관·트로피·롱소드) 높이
 const SHAPE_RING = 300 // 출석 별자리 고리 반지름
 const SHAPE_SIZE = 150 // 출석 별자리 크기
 const RING = 470 // 12별자리 고리 반지름
 const SKY_SCALE = 0.72 // 전체 하늘일 때 배율: 별들 사이가 멀게 보인다
-const CLOSE_SCALE = 1.0 // 오늘의 별로 다가갔을 때 확대 배율
+const CLOSE_SCALE = 1.4 // 오늘의 별로 다가갔을 때 확대 배율
 const CELEBRATE_SECONDS = 6.5 // 모양 완성 효과가 이어지는 시간
 const EXTRA_MIN = -0.8 // 휠로 더 멀리: 배율 약 0.45배까지
 const EXTRA_MAX = 1.3 // 휠로 더 가까이: 배율 약 3.7배까지
@@ -107,11 +107,12 @@ interface Props {
 
 interface Item {
   z: number
+  bg?: boolean // 배경(먼 별·별자리·행성): 오늘 별을 볼 때는 어둡게 눌러 둔다
   draw: () => void
 }
 
 /**
- * 출석 별자리("오늘"이 떠 있는 곳). 출석할 때마다 별이 하나씩 떠서 1년에 왕관, 2년에 트로피, 3년에 검 모양이 된다.
+ * 출석 별자리("오늘"이 떠 있는 곳). 출석할 때마다 별이 하나씩 떠서 1년에 왕관, 2년에 트로피, 3년에 롱소드 모양이 된다.
  * 끌면 3D로 돌아가고, 12별자리 모양과 태양계 행성이 함께 있다. 외부 라이브러리 없이 canvas로 그린다.
  */
 export default function Constellation({ attendance, attendedToday, cleared, today: todayDate, zodiac }: Props) {
@@ -119,8 +120,8 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
   const celebRef = useRef<{ start: number } | null>(null) // 완성 효과가 시작된 시각(첫 프레임에 채운다)
   const shownRef = useRef(new Set<string>())
   /** 카메라: 1이면 오늘의 별 앞, 0이면 전체 하늘. target으로 부드럽게 다가간다 */
-  const camRef = useRef({ target: 1, extra: 0, planet: null as number | null, ready: false, fx: 0, fy: 0, fz: 0, scale: CLOSE_SCALE, near: 1 })
-  const [view, setView] = useState<'today' | 'sky' | 'planet'>('today')
+  const camRef = useRef({ target: 0, intro: false, extra: 0, planet: null as number | null, ready: false, fx: 0, fy: 0, fz: 0, scale: CLOSE_SCALE, near: 1 })
+  const [view, setView] = useState<'today' | 'sky' | 'planet'>('sky')
   const [planetIdx, setPlanetIdx] = useState(0)
   const total = attendance.length
 
@@ -250,8 +251,8 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
 
       const cy = Math.cos(yaw)
       const sy = Math.sin(yaw)
-      // 전체 하늘일 때는 위에서 더 내려다봐서 행성 궤도가 넓게 보인다
-      const tilt = pitch - 0.3 * (1 - cam.near)
+      // 전체 하늘일 때는 위에서 내려다보는 구조: 행성 궤도가 넓게 보인다
+      const tilt = pitch + 0.75 * (1 - cam.near)
       const cp = Math.cos(tilt)
       const sp = Math.sin(tilt)
       const time = reduce ? 0 : now / 1000
@@ -259,7 +260,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
       // 카메라: 오늘의 별 · 전체 하늘 · 행성 중 하나를 향해 부드럽게 움직인다
       const last = scene.todayPos
       let gx = last.x * cam.target
-      let gy = last.y * cam.target
+      let gy = last.y * cam.target - 95 * (1 - cam.target) // 전체 하늘은 위쪽(출석 별자리)이 보이도록 시선을 올린다
       let gz = last.z * cam.target
       let gScale = SKY_SCALE + (CLOSE_SCALE - SKY_SCALE) * cam.target
       let gNear = cam.target
@@ -328,7 +329,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
       const myIdx = Math.max(0, ZODIACS.findIndex((z) => z.key === zodiac?.key))
       ZODIACS.forEach((z, k) => {
         const shape = SHAPES[z.key]
-        const mine = zodiac?.key === z.key
+        const mine = false // 나의 별자리 강조는 쓰지 않는다(화면이 복잡해 보여서)
         // 내 별자리가 연속 출석 별자리 바로 뒤(가운데)에 오도록 고리를 돌려 놓는다
         const a = ((k - myIdx) / 12) * Math.PI * 2 + Math.PI / 2
         const cx = Math.cos(a) * RING
@@ -470,6 +471,9 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
         })
       })
 
+      const bgEnd = items.length
+      for (let i = 0; i < bgEnd; i++) items[i].bg = true
+
       // 출석 별자리: 윤곽선을 따라 늘어선 점에 출석할 때마다 별이 하나씩 켜진다
       scene.shapes.forEach((sh, si) => {
         const P = sh.pts.map((q) => proj(q.x, q.y, q.z))
@@ -480,7 +484,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
           z: cz + 6,
           draw: () => {
             ctx.fillStyle = '#8a84b4'
-            ctx.globalAlpha = current ? 0.4 : 0.22
+            ctx.globalAlpha = (current ? 0.4 : 0.22) * (current ? 1 : 1 - 0.8 * cam.near)
             ctx.beginPath()
             for (let j = sh.lit; j < P.length; j++) {
               const r = Math.max(0.5, P[j].k)
@@ -755,9 +759,19 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
       items.sort((a, b) => b.z - a.z)
       hits.length = 0
       try {
-        for (const it of items) {
-          if (it.z < -1e8) continue // 카메라 뒤
-          it.draw()
+        // 오늘 별을 볼 때는 배경을 먼저 그리고 밤하늘색으로 덮어 눌러서, 출석 별자리만 또렷하게 보이게 한다
+        const calm = cam.planet === null ? Math.max(0, Math.min(1, cam.near)) * (cam.extra > 0.3 ? 0.5 : 1) : 0
+        if (calm > 0.02) {
+          for (const it of items) if (it.bg && it.z > -1e8) it.draw()
+          ctx.globalAlpha = 0.82 * calm
+          ctx.fillStyle = '#110e22'
+          ctx.fillRect(0, 0, w, H)
+          for (const it of items) if (!it.bg && it.z > -1e8) it.draw()
+        } else {
+          for (const it of items) {
+            if (it.z < -1e8) continue // 카메라 뒤
+            it.draw()
+          }
         }
       } catch (err) {
         // 한 번의 그리기 오류로 화면이 영영 멈추지 않도록 다음 프레임은 계속 돌린다
@@ -770,6 +784,16 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
     // 화면 밖으로 나가면 그리기를 멈춘다
     const io = new IntersectionObserver(([en]) => {
       visible = en.isIntersecting
+      if (visible && !cam.intro) {
+        // 처음 보일 때: 전체 하늘에서 시작해 오늘의 별로 천천히 다가간다
+        cam.intro = true
+        window.setTimeout(() => {
+          if (cam.target === 0 && cam.extra === 0 && cam.planet === null) {
+            cam.target = 1
+            setView('today')
+          }
+        }, 500)
+      }
       if (visible && !raf) {
         lastNow = 0
         raf = requestAnimationFrame(frame)
@@ -890,7 +914,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
         style={{ height: H, touchAction: 'pan-y' }}
         className="block w-full cursor-grab active:cursor-grabbing"
         role="img"
-        aria-label={`출석 ${total}일을 별로 이은 별자리. 365일이면 왕관, 730일이면 트로피, 1095일이면 검이 완성돼요. 12별자리와 태양계 행성도 있고, 옆으로 끌면 돌아가요.`}
+        aria-label={`출석 ${total}일을 별로 이은 별자리. 365일이면 왕관, 730일이면 트로피, 1095일이면 롱소드가 완성돼요. 12별자리와 태양계 행성도 있고, 옆으로 끌면 돌아가요.`}
       />
       <div className="-mt-9 mb-3 flex justify-end px-5">
         <button
@@ -918,8 +942,8 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
         {view === 'planet'
           ? `${PLANETS[planetIdx].name}에 다가왔어요. 자물쇠가 걸려 있어서 아직 열 수 없어요.`
           : view === 'today'
-            ? '별 하나는 출석 하루예요. 연속이 아니어도 돼요. 365일에 왕관, 730일에 트로피, 1095일에 검이 완성돼요.'
-            : '행성을 누르면 가까이 가요. 밝게 빛나는 별자리가 나의 별자리예요.'}
+            ? '별 하나는 출석 하루예요. 연속이 아니어도 돼요. 365일에 왕관, 730일에 트로피, 1095일에 롱소드가 완성돼요.'
+            : '행성을 누르면 가까이 가요. 끌어서 하늘을 돌려 볼 수 있어요.'}
       </p>
     </section>
   )

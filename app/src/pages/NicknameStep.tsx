@@ -3,6 +3,7 @@ import StepDots from '../components/StepDots'
 import ZodiacCharacter from '../components/ZodiacCharacter'
 import { NICKNAME_MAX, validateNickname } from '../lib/nickname'
 import { checkNickname, claimNickname, serverReady, type NicknameCheck } from '../lib/server'
+import { recoverWithBirthday } from '../lib/sync'
 import { btnPrimary, btnSecondary } from '../lib/ui'
 import type { Zodiac } from '../lib/zodiac'
 
@@ -30,6 +31,7 @@ export default function NicknameStep({ mode, initial = '', zodiac, onNext, onCan
   const [touched, setTouched] = useState(false)
   const [remote, setRemote] = useState<{ name: string; status: Remote }>({ name: '', status: 'idle' })
   const [submitting, setSubmitting] = useState(false)
+  const [recover, setRecover] = useState<{ month: number; day: number; note: string; busy: boolean }>({ month: 1, day: 1, note: '', busy: false })
 
   const name = value.trim()
   const error = validateNickname(value)
@@ -61,6 +63,20 @@ export default function NicknameStep({ mode, initial = '', zodiac, onNext, onCan
     setSubmitting(false)
     setRemote({ name, status: r.status })
     if (r.status === 'available' || r.status === 'skipped') onNext(name)
+  }
+
+  async function takeOver() {
+    setRecover((r) => ({ ...r, busy: true, note: '' }))
+    const result = await recoverWithBirthday(name, recover.month, recover.day)
+    if (result === 'ok') {
+      window.location.reload()
+      return
+    }
+    setRecover((r) => ({
+      ...r,
+      busy: false,
+      note: result === 'nomatch' ? '닉네임이나 생일이 맞지 않아요' : '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요',
+    }))
   }
 
   // 닉네임 아래 안내 한 줄: 형식 오류 > 중복 > 연결 실패 > 확인 중 > 사용 가능 > 글자 수
@@ -128,6 +144,48 @@ export default function NicknameStep({ mode, initial = '', zodiac, onNext, onCan
         <p id="nickname-help" role={help.tone === 'bad' ? 'alert' : undefined} className={`mt-2 text-xs ${toneClass}`}>
           {help.text}
         </p>
+
+        {mode === 'first' && status === 'taken' && (
+          <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <p className="text-[13px] leading-relaxed text-star/85">
+              예전에 쓰던 내 닉네임이라면, 생일을 맞춰서 그때의 기록을 이어받을 수 있어요.
+            </p>
+            <div className="mt-3 flex items-center gap-2">
+              <select
+                aria-label="태어난 달"
+                value={recover.month}
+                onChange={(e) => setRecover((r) => ({ ...r, month: Number(e.target.value) }))}
+                className="rounded-xl border border-white/15 bg-night px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-lav"
+              >
+                {Array.from({ length: 12 }, (_, i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}월
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="태어난 날"
+                value={recover.day}
+                onChange={(e) => setRecover((r) => ({ ...r, day: Number(e.target.value) }))}
+                className="rounded-xl border border-white/15 bg-night px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-lav"
+              >
+                {Array.from({ length: 31 }, (_, i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}일
+                  </option>
+                ))}
+              </select>
+              <button type="button" disabled={recover.busy} onClick={takeOver} className={`${btnSecondary} flex-1 py-2 text-sm disabled:opacity-40`}>
+                {recover.busy ? '찾고 있어요' : '내 기록 이어받기'}
+              </button>
+            </div>
+            {recover.note && (
+              <p role="alert" className="mt-2 text-xs text-bad">
+                {recover.note}
+              </p>
+            )}
+          </div>
+        )}
 
         <p className="mt-8 text-[15px] text-star/80" aria-live="polite">
           {name && !error && status !== 'taken' ? (

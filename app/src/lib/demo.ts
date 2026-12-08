@@ -24,7 +24,7 @@ export function createDemoData(today: Date): StudyData {
   const sessions: StudySession[] = []
 
   // 최근 1년 남짓: 최근일수록 더 자주 공부한 것처럼 만든다.
-  // &days=N 을 붙이면 N일 전부터 매일 출석한 기록을 만들어 트로피·검 단계를 볼 수 있다.
+  // &days=N 을 붙이면 N일 전부터 매일 출석한 기록을 만들어 트로피·롱소드 단계를 볼 수 있다.
   const full = Number(new URLSearchParams(window.location.search).get('days')) || 0
   for (let i = full || 420; i >= 0; i--) {
     const day = addDays(today, -i)

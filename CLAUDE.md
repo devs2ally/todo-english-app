@@ -14,8 +14,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 매번 지킬 것
 - 대상은 아이폰 Safari의 홈 화면 PWA다. Vibration API를 쓰지 않는다. 오답은 흔들림과 빨강, 정답은 canvas-confetti 폭죽과 초록으로 표시한다.
-- 오프라인에서 동작해야 한다. 단어와 문장은 앱에 내장한다. 서버는 **닉네임 중복 확인에만** 쓴다(첫 실행·닉네임 바꿀 때만 인터넷 필요).
-- 출석, 학습 기록, 닉네임, 생일은 기기(localStorage)에 저장한다. 서버(Supabase)에는 닉네임과 그 주인(익명 계정 id)만 둔다.
+- 오프라인에서 동작해야 한다. 단어와 문장은 앱에 내장한다. 서버는 **닉네임 중복 확인과 기록 자동 백업**에 쓴다. 학습은 인터넷 없이 되고, 기록은 연결될 때 올라간다.
+- 출석, 학습 기록, 닉네임, 생일, 난이도는 기기(localStorage)에 저장하고, 바뀔 때마다 서버(`user_data` 테이블, 익명 계정 한 줄)에도 자동으로 올린다(`lib/sync.ts`, 닉네임이 없는 빈 기기는 올리지 않는다). 앱을 지워 기기 기록이 사라지면 닉네임 입력 화면에서 "같은 닉네임 + 생일"로 이어받는다(`recover_account` 함수가 옛 계정의 닉네임·기록을 지금 계정으로 옮긴다). 세션이 남아 있으면 시작할 때 서버에서 자동으로 되살린다. 한계: 닉네임과 생일을 아는 사람은 이어받을 수 있고, 시도 횟수 제한은 없다.
 - 서버: Supabase 프로젝트 `todo-english-app`(ref `erjyxpowscsgqttdbuts`). 앱 쪽 코드는 `src/lib/server.ts` 하나뿐이다. 연결 정보는 `app/.env.local`(git 제외, publishable 키만. secret 키 금지), 양식은 `app/.env.example`. 기기마다 익명 로그인으로 주인을 구분한다.
 - DB 변경은 `supabase/migrations/`에 SQL 파일을 추가하고 **Claude가 직접 적용**한다: `npx supabase@latest db push --remote --yes` (C:\myApp에서, CLI 로그인·link 완료 상태). 새 테이블에는 RLS와 `grant ... to authenticated`를 같이 넣는다(이 프로젝트는 권한이 자동으로 붙지 않는다).
 - 디자인은 시안 C **"밤하늘 별자리"**로 정했다(원본은 `design/c-constellation.html`). 색과 글꼴 토큰은 `app/src/index.css`의 `@theme`(night, star, lav, moon, dim, Gowun Dodum)만 쓴다. `lav`는 이름만 남고 값은 금색이다(보라색은 쓰지 않는다). 출석한 날은 별(✦)이다. 모바일 우선, 한 손 조작(주요 버튼은 아래쪽)으로 만든다.
@@ -47,7 +47,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 힌트는 `useHint.ts`에 있다. 답하기 전 5초마다 정답 글자를 앞에서부터 하나씩 회색으로 보여주고, "힌트 보기"로 바로 하나 더 볼 수 있다. 마지막 한 글자는 끝까지 감춘다. 힌트를 써도 채점은 같다.
 - 학습 방식: 단어 풀기·회화 풀기는 **아직 안 나온 것을 목록 순서대로** 낸다(보기만 무작위, 문제를 풀 때마다 `markSeen`). 복습하기(`WordQuiz mode="review"`, 기록 type `review`)는 나온 단어 중에서 무작위다. 회화는 다 풀면 무작위로 다시 낸다.
 - 대시보드 별자리(`Constellation.tsx`)는 canvas 3D다. 끌면 돌아가고, 처음에는 "오늘" 별 앞에서 시작한다(휠·두 손가락·버튼으로 전체 하늘). 12별자리 모양과 태양계 행성이 함께 있고, 행성을 누르면 가까이 간다. 행성 질감은 `lib/drawPlanet.ts`가 노이즈로 만든다(빛무리·광선 없이 사진처럼).
-- 출석 별자리(`lib/trophies.ts`): 출석(연속 아니어도 됨) 하루 = 별 하나. 365일에 왕관, 730일에 트로피, 1095일에 검(보석 박힌 칼) 윤곽이 완성된다. 아직 안 뜬 자리는 흐린 점으로 보인다. 단어·회화를 모두 푼 날의 별은 금색.
+- 출석 별자리(`lib/trophies.ts`): 출석(연속 아니어도 됨) 하루 = 별 하나. 365일에 왕관, 730일에 트로피, 1095일에 롱소드(보석 박힌 칼) 윤곽이 완성된다. 아직 안 뜬 자리는 흐린 점으로 보인다. 단어·회화를 모두 푼 날의 별은 금색.
 - 진척률 그래프(`ProgressChart.tsx`)는 금색 선 그래프 하나다(보라색 금지).
 - 퀴즈 공통 UI는 `src/components/quiz/`(QuizSetup, QuizTopBar, QuizResult, HintButton)에 있다. 새 퀴즈도 `useQuizRun`과 이 컴포넌트를 쓴다.
 - 데이터: `src/data/words.ts`(하 40·중 70·상 39개), `src/data/sentences.ts`(하 20·중 40·상 25개). 난이도별 `*_BY_TIER`로 나뉘고 목록 순서가 새로 공부하는 순서다. 상은 비즈니스 어휘와 문법(관계대명사, 현재완료, 과거완료, 가정법). 데이터를 고치면 빈칸 검사를 돌린다(빈칸 낱말이 문장에 정확히 한 번). 문장의 `enBlanks`·`koBlanks`는 그 문장에 **띄어쓰기 단위로 딱 한 번** 나오는 낱말(문장부호 제외) 3개씩이어야 한다.

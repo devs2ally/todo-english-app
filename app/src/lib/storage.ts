@@ -44,9 +44,17 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
+let writeListener: (() => void) | null = null
+
+/** 기록이 바뀔 때마다 부르는 함수를 등록한다(서버 자동 저장용) */
+export function setWriteListener(fn: (() => void) | null): void {
+  writeListener = fn
+}
+
 function write(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value))
+    writeListener?.()
   } catch {
     // 저장소를 쓸 수 없는 환경(사생활 보호 모드 등)에서는 조용히 넘어간다.
   }
@@ -127,4 +135,28 @@ export function readSeen(kind: SeenKind): string[] {
 export function saveSeen(kind: SeenKind, ids: string[]): void {
   const v = read<Record<string, unknown>>(KEYS.seen, {})
   write(KEYS.seen, { ...(v && typeof v === 'object' ? v : {}), [kind]: ids })
+}
+
+
+// ───── 서버 동기화: 이 기기의 기록 전체를 { 키: 값 } 하나로 읽고, 되돌려 쓴다
+export function readAllLocal(): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const key of Object.values(KEYS)) {
+    const raw = localStorage.getItem(key)
+    if (raw === null) continue
+    try {
+      out[key] = JSON.parse(raw)
+    } catch {
+      // 깨진 값은 올리지 않는다
+    }
+  }
+  return out
+}
+
+/** 서버에서 받은 기록으로 이 기기의 기록을 바꾼다(알림 없이). 알려진 키만 쓴다. */
+export function writeAllLocal(data: Record<string, unknown>): void {
+  const allowed = new Set<string>(Object.values(KEYS))
+  for (const [key, value] of Object.entries(data)) {
+    if (allowed.has(key)) localStorage.setItem(key, JSON.stringify(value))
+  }
 }

@@ -4,8 +4,11 @@ import { toDateKey } from './lib/date'
 import { createDemoData, isDemoMode } from './lib/demo'
 import { getLevel, setLevel, type Level } from './lib/level'
 import { DEFAULT_NICKNAME, getSavedNickname, setNickname } from './lib/nickname'
+import { restoreFromServer } from './lib/sync'
+import { serverReady } from './lib/server'
 import { getAttendance, getSessions, markAttendance, type StudyData } from './lib/storage'
 import Dashboard from './pages/Dashboard'
+import CharacterSheet from './pages/CharacterSheet'
 import LevelSetup from './pages/LevelSetup'
 import BirthdayStep from './pages/BirthdayStep'
 import NicknameStep from './pages/NicknameStep'
@@ -15,7 +18,7 @@ import WordQuiz from './pages/WordQuiz'
 import { seenWords, unseenWords } from './lib/wordQuiz'
 
 // 화면 흐름: (처음 한 번) 닉네임·생일 → 대시보드 → 출석하기 → (처음이면) 난이도 설정 → 학습 메뉴 → 단어 풀기 / 회화 풀기
-type Screen = 'dashboard' | 'level' | 'menu' | 'word' | 'review' | 'sentence'
+type Screen = 'dashboard' | 'level' | 'menu' | 'word' | 'review' | 'sentence' | 'characters'
 
 function loadStored(): StudyData {
   return { attendance: getAttendance(), sessions: getSessions() }
@@ -48,6 +51,23 @@ export default function App() {
   const [profileStep, setProfileStep] = useState<'nickname' | 'birthday' | null>(null)
   const [level, setLevelState] = useState<Level | null>(getLevel)
   const [screen, setScreen] = useState<Screen>('dashboard')
+  // 기기에 기록이 없는데 로그인이 남아 있으면 서버에서 되살리는 동안 잠깐 기다린다
+  const [restoring, setRestoring] = useState(() => !demo && serverReady && getSavedNickname() === null)
+  useEffect(() => {
+    if (!restoring) return
+    let alive = true
+    const timeout = new Promise<boolean>((r) => setTimeout(() => r(false), 4000))
+    void Promise.race([restoreFromServer(), timeout]).then((restored) => {
+      if (!alive) return
+      if (restored) window.location.reload()
+      else setRestoring(false)
+    })
+    return () => {
+      alive = false
+    }
+  }, [restoring])
+
+  if (restoring) return <main className="screen-in grid min-h-dvh place-items-center text-sm text-dim">기록을 확인하고 있어요</main>
 
   // 1단계 닉네임 → 2단계 생일. 처음이면 꼭 거치고, 대시보드에서 바꿀 때도 같은 순서. 샘플 모드는 건너뛴다.
   const editing = birthday !== null && nickname !== null
@@ -110,6 +130,8 @@ export default function App() {
     )
   }
 
+  if (screen === 'characters') return <CharacterSheet onBack={goDashboard} mine={zodiac?.key} />
+
   if (screen === 'menu' && level !== null) {
     return (
       <StudyMenu
@@ -161,6 +183,7 @@ export default function App() {
       demo={demo}
       onEditProfile={demo ? undefined : () => setProfileStep('nickname')}
       onAttend={attend}
+      onViewCharacters={() => setScreen('characters')}
     />
   )
 }
