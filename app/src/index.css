@@ -10,7 +10,7 @@
   --color-dim: #6e6890;
   --color-ok: #7ee0b0;
   --color-bad: #ff8fa3;
-  --font-sans: "Gowun Dodum", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-sans: "Hahmlet", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
 :root {
@@ -146,4 +146,10 @@ body {
     animation: none;
     stroke-dashoffset: 0;
   }
+}
+
+/* 큰 제목은 가늘게 */
+h1,
+h2 {
+  font-weight: 300;
 }

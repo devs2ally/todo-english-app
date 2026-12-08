@@ -393,7 +393,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
             if (show > 0.05) {
               ctx.globalAlpha = 0.75 * show
               ctx.fillStyle = '#c9c3e8'
-              ctx.font = `${Math.min(12, Math.max(8, 10.5 * p.k))}px "Gowun Dodum", sans-serif`
+              ctx.font = `${Math.min(12, Math.max(8, 10.5 * p.k))}px "Hahmlet", sans-serif`
               ctx.textAlign = 'center'
               ctx.fillText(s.name, p.px, p.py + s.size * p.k + 13)
               ctx.globalAlpha = 0.5 * show
@@ -489,7 +489,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
           draw: () => {
             ctx.globalAlpha = mine ? 1 - 0.75 * cam.near : fade(L.k) * 0.7
             ctx.fillStyle = mine ? '#e9c77b' : '#9a94bf'
-            ctx.font = `${Math.min(mine ? 18 : 14, Math.max(9, (mine ? 15 : 12) * L.k))}px "Gowun Dodum", sans-serif`
+            ctx.font = `${Math.min(mine ? 18 : 14, Math.max(9, (mine ? 15 : 12) * L.k))}px "Hahmlet", sans-serif`
             ctx.textAlign = 'center'
             ctx.fillText(mine ? `${z.name} · 나의 별자리` : z.name, L.px, L.py)
           },
@@ -542,7 +542,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
             hits.push({ i, x: p.px, y: p.py, r: rad * (pl.kind === 'saturn' ? 2.3 : 1) })
             ctx.globalAlpha = fade(p.k) * 0.85
             ctx.fillStyle = '#d9cfb5'
-            ctx.font = `${Math.min(14, Math.max(9, 10 * p.k))}px "Gowun Dodum", sans-serif`
+            ctx.font = `${Math.min(14, Math.max(9, 10 * p.k))}px "Hahmlet", sans-serif`
             ctx.textAlign = 'center'
             ctx.fillText(pl.name, p.px, p.py + rad * (pl.kind === 'saturn' ? 1.7 : 1.3) + 12)
           },
@@ -690,7 +690,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
           draw: () => {
             ctx.globalAlpha = current ? 1 : 0.6
             ctx.fillStyle = sh.lit >= P.length ? '#e9c77b' : '#d9cfb5'
-            ctx.font = `${Math.min(16, Math.max(10, 13 * L.k))}px "Gowun Dodum", sans-serif`
+            ctx.font = `${Math.min(16, Math.max(10, 13 * L.k))}px "Hahmlet", sans-serif`
             ctx.textAlign = 'center'
             ctx.fillText(sh.lit >= P.length ? `${sh.name} 완성` : `${sh.name} ${sh.lit}/${DAYS_PER_SHAPE}일`, L.px, L.py)
           },
@@ -771,13 +771,13 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
               ctx.globalAlpha = Math.min(1, (CELEBRATE_SECONDS - age) / 1.5) * pop
               ctx.textAlign = 'center'
               ctx.lineJoin = 'round'
-              ctx.font = `${Math.round(22 + 16 * ease)}px "Gowun Dodum", sans-serif`
+              ctx.font = `${Math.round(22 + 16 * ease)}px "Hahmlet", sans-serif`
               ctx.lineWidth = 7
               ctx.strokeStyle = 'rgba(12,9,32,0.75)'
               ctx.strokeText(`${sh.name} 완성!`, w / 2, 62)
               ctx.fillStyle = '#ffe9a8'
               ctx.fillText(`${sh.name} 완성!`, w / 2, 62)
-              ctx.font = '15px "Gowun Dodum", sans-serif'
+              ctx.font = '15px "Hahmlet", sans-serif'
               ctx.lineWidth = 5
               ctx.strokeText('365일을 꾸준히 채웠어요', w / 2, 90)
               ctx.fillStyle = '#f4efe1'
@@ -821,13 +821,13 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
           }
           ctx.globalAlpha = 1
           ctx.fillStyle = '#e9c77b'
-          ctx.font = `${Math.min(16, Math.max(11, 13 * today.k))}px "Gowun Dodum", sans-serif`
+          ctx.font = `${Math.min(16, Math.max(11, 13 * today.k))}px "Hahmlet", sans-serif`
           ctx.textAlign = 'center'
           ctx.fillText('오늘', today.px, today.py - 16 * today.k)
           if (total > 0) {
             ctx.globalAlpha = 0.85
             ctx.fillStyle = '#d9cfb5'
-            ctx.font = `${Math.min(13, Math.max(10, 11 * today.k))}px "Gowun Dodum", sans-serif`
+            ctx.font = `${Math.min(13, Math.max(10, 11 * today.k))}px "Hahmlet", sans-serif`
             ctx.fillText(`${total}일째 출석`, today.px, today.py + 22 * today.k)
           }
         },
