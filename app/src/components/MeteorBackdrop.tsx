@@ -1,12 +1,29 @@
 import { useEffect, useRef } from 'react'
 
-/** 화면 뒤에서 3~5초마다 별똥별이 하나씩 떨어진다(로그인 화면 배경). 동작 줄이기 설정이면 그리지 않는다. */
+// 배경에 그리는 별자리(화면 비율 좌표). lines는 points 번호 쌍.
+const CONSTELLATIONS: { points: [number, number][]; lines: [number, number][] }[] = [
+  { // 카시오페이아
+    points: [[0.62, 0.07], [0.7, 0.13], [0.78, 0.08], [0.86, 0.14], [0.94, 0.06]],
+    lines: [[0, 1], [1, 2], [2, 3], [3, 4]],
+  },
+  { // 북두칠성
+    points: [[0.1, 0.5], [0.24, 0.53], [0.36, 0.57], [0.47, 0.6], [0.48, 0.69], [0.64, 0.7], [0.65, 0.6]],
+    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]],
+  },
+  { // 거문고자리
+    points: [[0.16, 0.76], [0.28, 0.72], [0.25, 0.8], [0.14, 0.84], [0.4, 0.78]],
+    lines: [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [2, 4]],
+  },
+]
+
+/** 로그인 화면 뒤 하늘: 반짝이는 별, 별자리, 3~5초마다 하나씩 떨어지는 별똥별. 동작 줄이기 설정이면 별과 별자리만 그린다. */
 export default function MeteorBackdrop() {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const canvas = ref.current
-    if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!canvas) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -22,6 +39,13 @@ export default function MeteorBackdrop() {
     window.addEventListener('resize', resize)
 
     interface Meteor { x: number; y: number; dx: number; dy: number; len: number; life: number; age: number }
+    const stars = Array.from({ length: 110 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.5 + Math.random() * 1.1,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.6 + Math.random() * 1.6,
+    }))
     let meteor: Meteor | null = null
     let nextAt = performance.now() + 800
     let raf = 0
@@ -47,7 +71,34 @@ export default function MeteorBackdrop() {
       last = now
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, W, H)
-      if (!meteor && now >= nextAt) spawn()
+      for (const s of stars) {
+        const a = still ? 0.55 : 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(now / 1000 * s.speed + s.phase))
+        ctx.fillStyle = `rgba(255,244,214,${a})`
+        ctx.beginPath()
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.lineWidth = 1
+      ctx.strokeStyle = 'rgba(232,196,110,0.32)'
+      ctx.setLineDash([2, 5])
+      for (const c of CONSTELLATIONS) {
+        ctx.beginPath()
+        for (const [i, j] of c.lines) {
+          ctx.moveTo(c.points[i][0] * W, c.points[i][1] * H)
+          ctx.lineTo(c.points[j][0] * W, c.points[j][1] * H)
+        }
+        ctx.stroke()
+      }
+      ctx.setLineDash([])
+      ctx.fillStyle = 'rgba(240,210,130,0.95)'
+      for (const c of CONSTELLATIONS) {
+        for (const [px, py] of c.points) {
+          ctx.beginPath()
+          ctx.arc(px * W, py * H, 2.2, 0, Math.PI * 2)
+          ctx.fill()
+        }
+      }
+      if (!still && !meteor && now >= nextAt) spawn()
       if (meteor) {
         const m = meteor
         m.age += dt
