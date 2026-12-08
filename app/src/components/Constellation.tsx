@@ -90,6 +90,7 @@ const SHAPE_RING = 300 // 출석 별자리 고리 반지름
 const SHAPE_SIZE = 150 // 출석 별자리 크기
 const RING = 470 // 12별자리 고리 반지름
 const SKY_SCALE = 0.72 // 전체 하늘일 때 배율: 별들 사이가 멀게 보인다
+const T_LAND = 1.35 // 처음 들어올 때 별똥별이 오늘 별에 내려앉는 시각(초)
 const SKY_FOCUS_Y = -95 // 전체 하늘의 시선 높이: 위쪽(출석 별자리)이 보이도록
 const CLOSE_SCALE = 1.4 // 오늘의 별로 다가갔을 때 확대 배율
 const CELEBRATE_SECONDS = 6.5 // 모양 완성 효과가 이어지는 시간
@@ -136,7 +137,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
   const celebRef = useRef<{ start: number } | null>(null) // 완성 효과가 시작된 시각(첫 프레임에 채운다)
   const shownRef = useRef(new Set<string>())
   /** 카메라: 1이면 오늘의 별 앞, 0이면 전체 하늘. target으로 부드럽게 다가간다 */
-  const camRef = useRef({ target: 0, intro: false, fgx: 0, fgy: SKY_FOCUS_Y, fgz: 0, extra: 0, planet: null as number | null, ready: false, fx: 0, fy: 0, fz: 0, scale: CLOSE_SCALE, near: 1 })
+  const camRef = useRef({ target: 0, intro: false, introAt: 0, fgx: 0, fgy: SKY_FOCUS_Y, fgz: 0, extra: 0, planet: null as number | null, ready: false, fx: 0, fy: 0, fz: 0, scale: CLOSE_SCALE, near: 1 })
   const [view, setView] = useState<'today' | 'sky' | 'planet'>('sky')
   const [planetIdx, setPlanetIdx] = useState(0)
   const total = attendance.length
@@ -657,6 +658,17 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
               ctx.arc(P[j].px, P[j].py, r, 0, Math.PI * 2)
             }
             ctx.fill()
+            // 켜진 별 중 일부는 제각각 반짝인다
+            if (!reduce) {
+              ctx.fillStyle = '#fff8e0'
+              for (let j = 3; j < sh.lit; j += 5) {
+                if (j === skip) continue
+                const tw = 0.5 + 0.5 * Math.sin(time * (1.4 + (j % 4) * 0.5) + j * 1.7)
+                if (tw < 0.35) continue
+                ctx.globalAlpha = tw * 0.9
+                sparkle(P[j].px, P[j].py, (2.2 + 3 * tw) * P[j].k)
+              }
+            }
             // 보석(밝은 금), 금색 별(출석 + 단어·회화 클리어): 번짐 → 반짝임
             for (const kind of ['gold', 'gem'] as const) {
               const glowR = kind === 'gem' ? 6 : 5
@@ -789,9 +801,20 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
       }
 
       const today = proj(scene.todayPos.x, scene.todayPos.y, scene.todayPos.z)
+      // 처음 들어올 때: 별똥별이 날아와 앉기 전에는 오늘 별을 숨기고, 앉으면 통통 튀며 나타난다
+      const playIntro = attendedToday && !reduce
+      const introT = cam.introAt ? (now - cam.introAt) / 1000 : -1
+      const landedFor = !playIntro ? 99 : cam.introAt ? introT - T_LAND : -1
+      const pop = landedFor < 0 ? 0 : Math.min(1, landedFor / 0.6)
+      const popScale = landedFor < 0 ? 0 : 1 + 0.7 * Math.sin(Math.min(1, landedFor / 0.6) * Math.PI) * (1 - Math.min(1, landedFor / 0.6) * 0.3)
       items.push({
         z: today.z - 6,
         draw: () => {
+          if (pop <= 0) return
+          ctx.save()
+          ctx.translate(today.px, today.py)
+          ctx.scale(popScale, popScale)
+          ctx.translate(-today.px, -today.py)
           if (attendedToday) {
             const pulse = reduce ? 1 : 0.85 + 0.15 * Math.sin(time * 3)
             ctx.globalAlpha = 0.2
@@ -830,8 +853,124 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
             ctx.font = `${Math.min(13, Math.max(10, 11 * today.k))}px "Hahmlet", sans-serif`
             ctx.fillText(`${total}일째 출석`, today.px, today.py + 22 * today.k)
           }
+          ctx.restore()
         },
       })
+
+      // 별똥별: 처음 들어올 때 하늘 위에서 날아와 오늘 별 자리에 앉는다. 그 뒤로도 가끔 하늘을 가로지른다.
+      const meteor = (x0: number, y0: number, x1: number, y1: number, cx: number, cy: number, e: number, tail: number, size: number) => {
+        const at = (u: number) => {
+          const v = Math.max(0, u)
+          const a = (1 - v) * (1 - v)
+          const b = 2 * (1 - v) * v
+          const c = v * v
+          return { x: a * x0 + b * cx + c * x1, y: a * y0 + b * cy + c * y1 }
+        }
+        const N = 22
+        let prev = at(e)
+        for (let i = 1; i <= N; i++) {
+          const q = at(e - (i / N) * tail)
+          const f = 1 - i / N
+          ctx.globalAlpha = f * f * 0.85
+          ctx.strokeStyle = i < 6 ? '#fff3cf' : '#e9c77b'
+          ctx.lineWidth = Math.max(0.6, size * 0.45 * f)
+          ctx.lineCap = 'round'
+          ctx.beginPath()
+          ctx.moveTo(prev.x, prev.y)
+          ctx.lineTo(q.x, q.y)
+          ctx.stroke()
+          if (i % 3 === 0) {
+            // 꼬리에서 떨어지는 별가루
+            ctx.globalAlpha = f * 0.8
+            ctx.fillStyle = '#ffe9a8'
+            ctx.beginPath()
+            ctx.arc(q.x + Math.sin(i * 5.1) * 4, q.y + Math.cos(i * 3.7) * 4 + i * 0.6, Math.max(0.5, size * 0.12 * f), 0, Math.PI * 2)
+            ctx.fill()
+          }
+          prev = q
+        }
+        const h = at(e)
+        // 머리: 사방으로 번지는 빛 + 돌아가는 가느다란 빛줄기
+        ctx.fillStyle = '#ffe9a8'
+        for (const [rr, al] of [[2.4, 0.1], [1.6, 0.16], [1, 0.3]] as const) {
+          ctx.globalAlpha = al
+          ctx.beginPath()
+          ctx.arc(h.x, h.y, size * rr, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.strokeStyle = '#fff3cf'
+        ctx.lineWidth = Math.max(0.6, size * 0.14)
+        ctx.lineCap = 'round'
+        ctx.globalAlpha = 0.7
+        ctx.beginPath()
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI + time * 2.5
+          const l = size * (i % 2 ? 1.8 : 2.8)
+          ctx.moveTo(h.x - Math.cos(a) * l, h.y - Math.sin(a) * l)
+          ctx.lineTo(h.x + Math.cos(a) * l, h.y + Math.sin(a) * l)
+        }
+        ctx.stroke()
+        ctx.globalAlpha = 1
+        ctx.fillStyle = '#ffffff'
+        sparkle(h.x, h.y, size * 1.2)
+      }
+      if (playIntro && introT >= 0.1 && introT < T_LAND + 1.2) {
+        items.push({
+          z: -1e7,
+          draw: () => {
+            const sx = w * 1.04
+            const sy = -16
+            if (introT < T_LAND) {
+              const p = (introT - 0.1) / (T_LAND - 0.1)
+              const e = 1 - Math.pow(1 - p, 1.7) // 빠르게 날아와 앉을 때만 살짝 느려진다
+              meteor(sx, sy, today.px, today.py, w * 0.62, H * 0.05, e, 0.4, 4.6)
+            } else {
+              // 앉는 순간: 고리가 퍼지고 별가루가 사방으로 튄다
+              const u = (introT - T_LAND) / 1.2
+              ctx.save()
+              ctx.globalAlpha = (1 - u) * 0.8
+              ctx.strokeStyle = '#ffe9a8'
+              ctx.lineWidth = 2 * (1 - u) + 0.5
+              ctx.beginPath()
+              ctx.arc(today.px, today.py, (10 + 70 * u) * Math.max(0.6, today.k), 0, Math.PI * 2)
+              ctx.stroke()
+              ctx.fillStyle = '#fff3cf'
+              for (let i = 0; i < 30; i++) {
+                const a = (i / 30) * Math.PI * 2 + i * 0.4
+                const d = (14 + 96 * (1 - Math.pow(1 - u, 2))) * (0.5 + (i % 4) * 0.3) * Math.max(0.6, today.k)
+                ctx.globalAlpha = (1 - u) * 0.9
+                sparkle(today.px + Math.cos(a) * d, today.py + Math.sin(a) * d * 0.8, (3.2 - 2 * u) * (1 + (i % 2)))
+              }
+              ctx.restore()
+            }
+            ctx.globalAlpha = 1
+          },
+        })
+      }
+      if (!reduce && time > 2 && (!playIntro || introT > T_LAND + 1.5)) {
+        // 가끔 하늘을 가로지르는 별똥별. 세 갈래가 따로 돌아서 겹치기도 한다.
+        // 떨어질 때마다 방향, 길이, 속도(0.5~1.9초), 꼬리 길이가 무작위로 달라진다.
+        for (const [per, off] of [[5.3, 1.1], [7.9, 3.4], [11.7, 6.2]] as const) {
+          const tt = time + off
+          const k = Math.floor(tt / per)
+          const rnd = (n: number) => Math.abs(Math.sin((k + per * 7) * 12.9898 + n * 78.233) * 43758.5453) % 1
+          const dur = 0.5 + 1.4 * rnd(3)
+          const delay = rnd(4) * (per - 2.2)
+          const u = (tt - k * per - delay) / dur
+          if (u < 0 || u >= 1) continue
+          const dir = (rnd(5) < 0.5 ? -1 : 1) * (0.25 + 0.5 * rnd(6)) // 왼쪽·오른쪽 아래로, 기울기 제각각
+          const len = Math.min(w, H) * (0.35 + 0.9 * rnd(7)) // 짧은 것부터 화면을 가로지르는 긴 것까지
+          const x0 = w * (0.1 + 0.8 * rnd(1))
+          const y0 = H * (0.02 + 0.4 * rnd(2))
+          const x1 = x0 + Math.sin(dir * 1.6) * len * 1.2
+          const y1 = y0 + Math.cos(dir * 1.6) * len
+          const bow = (rnd(8) - 0.5) * len * 0.25
+          items.push({
+            z: -1e7,
+            draw: () => meteor(x0, y0, x1, y1, (x0 + x1) / 2 + bow, (y0 + y1) / 2 - Math.abs(bow) * 0.4, u, 0.16 + 0.34 * rnd(9), 1.5 + 1.8 * rnd(10)),
+          })
+        }
+      }
 
       ctx.clearRect(0, 0, w, H)
       items.sort((a, b) => b.z - a.z)
@@ -865,6 +1004,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
       if (visible && !cam.intro) {
         // 처음 보일 때: 전체 하늘에서 시작해 오늘의 별로 천천히 다가간다
         cam.intro = true
+        cam.introAt = performance.now()
         window.setTimeout(() => {
           if (cam.target === 0 && cam.extra === 0 && cam.planet === null) {
             cam.target = 1
@@ -873,7 +1013,7 @@ export default function Constellation({ attendance, attendedToday, cleared, toda
             cam.fgz = scene.todayPos.z
             setView('today')
           }
-        }, 500)
+        }, attendedToday && !reduce ? 900 : 500) // 별똥별이 날아오는 동안 하늘을 보여 주다가, 앉을 즈음 다가간다
       }
       if (visible && !raf) {
         lastNow = 0
