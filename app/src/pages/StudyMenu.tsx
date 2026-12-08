@@ -10,6 +10,7 @@ interface Props {
   onStartWord: () => void
   onStartSentence: () => void
   onStartReview: () => void
+  onStartListen: () => void
   /** 아직 안 나온 새 단어 수 */
   newWords: number
   /** 지금까지 나온 단어 수 */
@@ -18,7 +19,7 @@ interface Props {
   onExit: () => void
 }
 
-export default function StudyMenu({ nickname, zodiac, level, onStartWord, onStartSentence, onStartReview, newWords, seenCount, onEditLevel, onExit }: Props) {
+export default function StudyMenu({ nickname, zodiac, level, onStartWord, onStartSentence, onStartReview, onStartListen, newWords, seenCount, onEditLevel, onExit }: Props) {
   const info = levelInfo(level)
   const item =
     'flex w-full items-center gap-4 rounded-3xl border px-5 py-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lav'
@@ -75,6 +76,16 @@ export default function StudyMenu({ nickname, zodiac, level, onStartWord, onStar
             <span className="block text-xs text-dim">
               문장의 빈칸 {info.blanks}개를 채워요 · 10문제
             </span>
+          </span>
+        </button>
+
+        <button type="button" onClick={onStartListen} className={`${item} border-white/15 bg-white/[0.03] active:bg-white/10`}>
+          <span className="grid size-12 shrink-0 place-items-center rounded-full border border-lav/50 text-lg text-lav" aria-hidden="true">
+            ♪
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg text-star">듣기 평가</span>
+            <span className="block text-xs text-dim">소리를 듣고 같은 문장을 골라요 · 10문제</span>
           </span>
         </button>
 

@@ -6,9 +6,11 @@ import { getLevel, setLevel, type Level } from './lib/level'
 import { DEFAULT_NICKNAME, getSavedNickname, setNickname } from './lib/nickname'
 import { restoreFromServer } from './lib/sync'
 import { serverReady } from './lib/server'
-import { getAttendance, getSessions, markAttendance, type StudyData } from './lib/storage'
+import { DEFAULT_GOAL, getAttendance, getSessions, markAttendance, readGoal, saveGoal, type DailyGoal, type StudyData } from './lib/storage'
 import Dashboard from './pages/Dashboard'
 import CharacterSheet from './pages/CharacterSheet'
+import ListenQuiz from './pages/ListenQuiz'
+import GoalSetup from './pages/GoalSetup'
 import LevelSetup from './pages/LevelSetup'
 import BirthdayStep from './pages/BirthdayStep'
 import NicknameStep from './pages/NicknameStep'
@@ -18,7 +20,7 @@ import WordQuiz from './pages/WordQuiz'
 import { seenWords, unseenWords } from './lib/wordQuiz'
 
 // 화면 흐름: (처음 한 번) 닉네임·생일 → 대시보드 → 출석하기 → (처음이면) 난이도 설정 → 학습 메뉴 → 단어 풀기 / 회화 풀기
-type Screen = 'dashboard' | 'level' | 'menu' | 'word' | 'review' | 'sentence' | 'characters'
+type Screen = 'dashboard' | 'level' | 'menu' | 'word' | 'review' | 'sentence' | 'listen' | 'goal' | 'characters'
 
 function loadStored(): StudyData {
   return { attendance: getAttendance(), sessions: getSessions() }
@@ -50,7 +52,10 @@ export default function App() {
   /** 닉네임·생일을 바꾸는 중이면 그 단계 */
   const [profileStep, setProfileStep] = useState<'nickname' | 'birthday' | null>(null)
   const [level, setLevelState] = useState<Level | null>(getLevel)
+  const [goal, setGoalState] = useState<DailyGoal | null>(() => (demo ? DEFAULT_GOAL : readGoal()))
   const [screen, setScreen] = useState<Screen>('dashboard')
+  // 난이도를 어디서 열었는지: 메뉴에서 열면 메뉴로, 대시보드에서 열면 대시보드로 돌아간다
+  const [levelFrom, setLevelFrom] = useState<'menu' | 'dashboard'>('menu')
   // 기기에 기록이 없는데 로그인이 남아 있으면 서버에서 되살리는 동안 잠깐 기다린다
   const [restoring, setRestoring] = useState(() => !demo && serverReady && getSavedNickname() === null)
   useEffect(() => {
@@ -113,7 +118,7 @@ export default function App() {
       if (demo) setData((d) => ({ ...d, attendance: [...d.attendance, key] }))
       else setData({ ...data, attendance: markAttendance(key) })
     }
-    setScreen(level === null ? 'level' : 'menu')
+    setScreen(level === null ? 'level' : goal === null ? 'goal' : 'menu')
   }
 
   if (screen === 'level') {
@@ -123,9 +128,24 @@ export default function App() {
         initial={level ?? 'easy'}
         onSave={(l) => {
           setLevelState(demo ? l : setLevel(l)) // 샘플 모드는 저장하지 않는다
-          setScreen('menu')
+          setScreen(levelFrom === 'dashboard' ? 'dashboard' : goal === null ? 'goal' : 'menu')
         }}
-        onCancel={level === null ? undefined : () => setScreen('menu')}
+        onCancel={level === null ? undefined : () => setScreen(levelFrom)}
+      />
+    )
+  }
+
+  if (screen === 'goal') {
+    return (
+      <GoalSetup
+        mode={goal === null ? 'first' : 'edit'}
+        initial={goal ?? undefined}
+        onSave={(g) => {
+          if (!demo) saveGoal(g) // 샘플 모드는 저장하지 않는다
+          setGoalState(g)
+          setScreen(goal === null ? 'menu' : 'dashboard')
+        }}
+        onCancel={goal === null ? undefined : goDashboard}
       />
     )
   }
@@ -141,9 +161,13 @@ export default function App() {
         onStartWord={() => setScreen('word')}
         onStartSentence={() => setScreen('sentence')}
         onStartReview={() => setScreen('review')}
+        onStartListen={() => setScreen('listen')}
         newWords={unseenWords(level, !demo).length}
         seenCount={seenWords(!demo).length}
-        onEditLevel={() => setScreen('level')}
+        onEditLevel={() => {
+          setLevelFrom('menu')
+          setScreen('level')
+        }}
         onExit={goDashboard}
       />
     )
@@ -160,6 +184,10 @@ export default function App() {
         onDashboard={goDashboard}
       />
     )
+  }
+
+  if (screen === 'listen' && level !== null) {
+    return <ListenQuiz nickname={name} level={level} saveRecord={!demo} onMenu={() => setScreen('menu')} onDashboard={goDashboard} />
   }
 
   if (screen === 'sentence' && level !== null) {
@@ -182,6 +210,13 @@ export default function App() {
       data={data}
       demo={demo}
       onEditProfile={demo ? undefined : () => setProfileStep('nickname')}
+      level={level}
+      onEditLevel={() => {
+        setLevelFrom('dashboard')
+        setScreen('level')
+      }}
+      goal={goal}
+      onEditGoal={() => setScreen('goal')}
       onAttend={attend}
       onViewCharacters={() => setScreen('characters')}
     />

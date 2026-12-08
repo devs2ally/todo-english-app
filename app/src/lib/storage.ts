@@ -1,7 +1,7 @@
 // localStorage 접근은 이 파일에서만 한다.
 import { toDateKey } from './date'
 
-export type QuizType = 'word' | 'sentence' | 'review'
+export type QuizType = 'word' | 'sentence' | 'review' | 'listen'
 
 /** 퀴즈 한 세트를 끝낸 기록 */
 export interface StudySession {
@@ -24,6 +24,7 @@ const KEYS = {
   birthday: 'tea.birthday',
   seen: 'tea.seen',
   celebrated: 'tea.celebrated',
+  goal: 'tea.goal',
 } as const
 
 /** 생일(연도 없이 월·일) */
@@ -98,6 +99,28 @@ export function readLevel(): Level | null {
 
 export function saveLevel(level: Level): void {
   write(KEYS.level, level)
+}
+
+/** 하루 목표: 단어 N개, 회화 문제 N개 */
+export interface DailyGoal {
+  words: number
+  sentences: number
+}
+
+export const DEFAULT_GOAL: DailyGoal = { words: 10, sentences: 10 }
+
+/** 아직 정하지 않았으면 null (처음 시작할 때 한 번 정한다) */
+export function readGoal(): DailyGoal | null {
+  const v = read<unknown>(KEYS.goal, null)
+  if (v && typeof v === 'object') {
+    const { words, sentences } = v as DailyGoal
+    if (Number.isInteger(words) && Number.isInteger(sentences) && words > 0 && sentences > 0) return { words, sentences }
+  }
+  return null
+}
+
+export function saveGoal(goal: DailyGoal): void {
+  write(KEYS.goal, goal)
 }
 
 export function readBirthday(): Birthday | null {

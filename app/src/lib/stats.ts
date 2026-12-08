@@ -44,6 +44,19 @@ export function getTodaySolved(sessions: StudySession[], today: Date): number {
   return sessions.filter((s) => s.date === key).reduce((sum, s) => sum + s.total, 0)
 }
 
+/** 오늘 푼 문제 수: 단어(새 단어·복습)와 회화 빈칸 */
+export function getTodayProgress(sessions: StudySession[], today: Date): { words: number; sentences: number } {
+  const key = toDateKey(today)
+  let words = 0
+  let sentences = 0
+  for (const s of sessions) {
+    if (s.date !== key) continue
+    if (s.type === 'word' || s.type === 'review') words += s.total
+    else if (s.type === 'sentence') sentences += s.total
+  }
+  return { words, sentences }
+}
+
 export function getAccuracy(sessions: StudySession[]): number | null {
   return toPoint('', sessions).accuracy
 }
