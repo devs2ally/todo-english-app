@@ -30,8 +30,8 @@ export default function LoginScreen({ offline }: Props) {
         <h1 className="text-[34px] leading-[1.35]">
           별자리 영어
         </h1>
-        <p className="mt-6 text-[19px] leading-relaxed text-star">We are all in the gutter, but some of us are looking at the stars.</p>
-        <p className="mt-2 text-sm text-dim">우리는 모두 시궁창에 있지만, 그중 몇몇은 별을 바라보고 있어요.</p>
+        <p className="mt-6 text-[19px] leading-relaxed text-star">A journey of a thousand miles begins with a single step.</p>
+        <p className="mt-2 text-sm text-dim">천 리 길도 한 걸음부터 시작돼요.</p>
         {offline && <p className="mt-6 text-sm text-bad">인터넷에 연결되어 있지 않아요. 연결한 뒤에 다시 열어 주세요</p>}
         {failed && (
           <p role="alert" className="mt-6 text-sm text-bad">
