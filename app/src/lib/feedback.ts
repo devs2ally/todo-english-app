@@ -1,0 +1,22 @@
+// 정답·오답 효과. 두 퀴즈가 함께 쓴다.
+// 아이폰 Safari는 Vibration API가 없어서, 오답은 흔들림(CSS .shake)으로 보여준다.
+import confetti from 'canvas-confetti'
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+}
+
+/** 정답: 별빛 폭죽 */
+export function celebrate(): void {
+  if (prefersReducedMotion()) return
+  confetti({
+    particleCount: 70,
+    spread: 75,
+    startVelocity: 32,
+    origin: { y: 0.45 },
+    colors: ['#a99bff', '#f4efe1', '#e9c77b', '#7ee0b0'],
+    shapes: ['star', 'circle'],
+    scalar: 0.9,
+    ticks: 160,
+  })
+}

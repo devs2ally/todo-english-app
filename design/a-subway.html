@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시안 A 출근길 노선</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--tunnel:#0F1620;--platform:#17212C;--rail:#2A3644;--line:#F5A524;--text:#E8EDF2;--muted:#8A97A6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--tunnel);color:var(--text);font-family:"IBM Plex Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+main{max-width:420px;margin:0 auto;padding:24px 20px 150px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--line);outline-offset:2px}
+
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.date{color:var(--muted);font-size:13px}
+h1{font-size:22px;line-height:1.4;font-weight:700;margin-top:6px}
+.cab{flex:none;width:64px;height:64px;border-radius:14px 14px 26px 26px;border:2px solid var(--rail);background:linear-gradient(#1C2734,#121A24);display:grid;place-items:center;font-size:10px;color:var(--muted)}
+
+/* 노선 (주인공) */
+.route{margin:32px -4px 0;padding:22px 14px 18px;background:var(--platform);border-radius:20px}
+.route-head{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.lineno{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:#1A1205;font-weight:700;font-size:12px}
+.stations{position:relative;display:grid;grid-template-columns:repeat(8,1fr);margin-top:26px}
+.track,.track-done{position:absolute;top:9px;height:6px;border-radius:3px;left:calc(100%/16);}
+.track{right:calc(100%/16);background:var(--rail)}
+.track-done{width:calc(100% * 6/8);background:var(--line)}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--line);border:5px solid var(--platform)}
+.st.future .dot{background:var(--platform);border:3px solid var(--rail)}
+.st.today{color:var(--text);font-weight:700}
+.st.today .dot{background:#fff;border:5px solid var(--line);box-shadow:0 0 0 0 rgba(245,165,36,.6);animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,165,36,.55)}80%,100%{box-shadow:0 0 0 14px rgba(245,165,36,0)}}
+@media (prefers-reduced-motion:reduce){.st.today .dot{animation:none}}
+.route-say{margin-top:22px;font-size:17px;line-height:1.5}
+.route-say b{color:var(--line);font-size:28px;font-weight:700;vertical-align:-2px;margin-right:2px}
+
+/* 전광판 */
+.board{margin-top:28px}
+.row{display:flex;align-items:baseline;gap:10px;padding:12px 0;border-bottom:1px solid var(--rail);font-size:15px}
+.row span:first-child{color:var(--muted)}
+.row .lead{flex:1;border-bottom:1px dotted #3A4757;transform:translateY(-4px)}
+.row strong{font-size:18px;font-variant-numeric:tabular-nums}
+
+h2{font-size:15px;font-weight:700;margin:36px 0 14px;display:flex;justify-content:space-between;align-items:center}
+h2 small{font-size:12px;color:var(--muted);font-weight:400}
+
+/* 이번 달 노선 */
+.month{position:relative;padding:6px 0 0}
+.month-line{display:grid;grid-template-columns:repeat(31,1fr);align-items:center;position:relative}
+.month-line::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--rail)}
+.md{position:relative;justify-self:center;width:7px;height:7px;border-radius:50%;background:var(--tunnel);border:1.5px solid #3A4757}
+.md.on{background:var(--line);border-color:var(--line)}
+.md.today{width:11px;height:11px;background:#fff;border:2px solid var(--line)}
+.month-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted)}
+
+/* 진척률 */
+.tabs{display:flex;gap:6px}
+.tab{padding:5px 11px;border-radius:999px;border:1.5px solid var(--rail);font-size:12px;color:var(--muted)}
+.tab[aria-selected=true]{background:var(--line);border-color:var(--line);color:#1A1205;font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:10px;color:var(--muted)}
+.bar i{display:block;width:100%;max-width:26px;background:var(--line);border-radius:6px 6px 2px 2px;opacity:.9}
+.bar.now i{opacity:1;box-shadow:0 0 0 2px var(--tunnel),0 0 0 3px var(--line)}
+
+/* 하단 */
+.dock{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,var(--tunnel) 30%);padding:28px 20px calc(env(safe-area-inset-bottom) + 14px)}
+.dock div{max-width:380px;margin:0 auto;display:flex;gap:10px}
+.dock button{flex:1;padding:15px 0;border-radius:16px;font-weight:700;font-size:15px}
+.go{background:var(--line);color:#1A1205}
+.alt{border:1.5px solid var(--rail);background:var(--platform)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <p class="date">2026.12.08 화요일</p>
+      <h1>학습자님,<br>오늘도 영어선에 올라탔어요</h1>
+    </div>
+    <div class="cab" aria-label="캐릭터 자리">캐릭터</div>
+  </div>
+
+  <section class="route" aria-label="최근 출석 노선">
+    <p class="route-head"><span class="lineno">E</span>영어선 · 이번 주 운행</p>
+    <div class="stations">
+      <span class="track"></span><span class="track-done"></span>
+      <div class="st"><span class="dot"></span>02</div>
+      <div class="st"><span class="dot"></span>03</div>
+      <div class="st"><span class="dot"></span>04</div>
+      <div class="st"><span class="dot"></span>05</div>
+      <div class="st"><span class="dot"></span>06</div>
+      <div class="st"><span class="dot"></span>07</div>
+      <div class="st today"><span class="dot"></span>오늘</div>
+      <div class="st future"><span class="dot"></span>내일</div>
+    </div>
+    <p class="route-say"><b>21</b>개 역을 쉬지 않고 달려왔어요</p>
+  </section>
+
+  <div class="board">
+    <p class="row"><span>오늘 푼 문제</span><span class="lead"></span><strong>20개</strong></p>
+    <p class="row"><span>전체 정답률</span><span class="lead"></span><strong>76%</strong></p>
+    <p class="row"><span>이번 달 출석</span><span class="lead"></span><strong>8일</strong></p>
+  </div>
+
+  <h2>12월 노선도 <small>2026.12</small></h2>
+  <div class="month">
+    <div class="month-line" id="month"></div>
+    <div class="month-labels"><span>1일</span><span>8일</span><span>15일</span><span>22일</span><span>31일</span></div>
+  </div>
+
+  <h2>공부 진척률
+    <span class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-r="d">일별</button>
+      <button class="tab" role="tab" aria-selected="false" data-r="m">월별</button>
+      <button class="tab" role="tab" aria-selected="false" data-r="y">연도별</button>
+    </span>
+  </h2>
+  <div class="bars" id="bars"></div>
+</main>
+
+<nav class="dock"><div><button class="go">단어 풀기</button><button class="alt">회화 풀기</button></div></nav>
+
+<script>
+const m=document.getElementById('month');
+for(let d=1;d<=31;d++){const s=document.createElement('span');s.className='md'+(d<8?' on':'')+(d===8?' today':'');m.appendChild(s)}
+const data={d:[['12.02',20],['12.03',30],['12.04',10],['12.05',10],['12.06',10],['12.07',20],['12.08',20]],
+m:[260,380,130,120,130,250,260,300,240,280,310,180].map((v,i)=>[`${i+1}월`,v]),
+y:[['2025년',320],['2026년',2950]]};
+function draw(r){const rows=data[r],max=Math.max(...rows.map(x=>x[1]));
+document.getElementById('bars').innerHTML=rows.map((x,i)=>`<div class="bar${i===rows.length-1?' now':''}"><i style="height:${x[1]/max*110}px"></i>${x[0]}</div>`).join('')}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b===t));draw(t.dataset.r)});
+draw('d');
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시안 C 밤하늘 별자리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#110E22;--sky2:#1D1838;--star:#F4EFE1;--lav:#A99BFF;--moon:#E9C77B;--dim:#6E6890}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(120% 60% at 50% 0%,#241D4A 0%,var(--sky) 60%) fixed,var(--sky);color:var(--star);font-family:"Gowun Dodum",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;word-break:keep-all}
+main{max-width:420px;margin:0 auto;padding:26px 20px 150px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--lav);outline-offset:3px}
+
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.date{font-size:13px;color:var(--dim)}
+h1{font-size:23px;line-height:1.45;font-weight:400;margin-top:6px}
+.moon{flex:none;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F7E3AE,var(--moon) 55%,#B8944E);box-shadow:0 0 40px rgba(233,199,123,.35);display:grid;place-items:center;font-size:10px;color:#5B4520}
+
+/* 별자리 (주인공) */
+.sky{margin:18px -20px 0;position:relative}
+.sky svg{display:block;width:100%;height:auto}
+.sky p{padding:0 20px;font-size:13px;color:var(--dim);margin-top:-6px}
+.twinkle{animation:tw 3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes tw{50%{opacity:.55;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.twinkle{animation:none}}
+
+.stats{display:flex;justify-content:space-between;margin-top:26px;padding:0 4px}
+.stats div{display:flex;flex-direction:column;gap:2px}
+.stats strong{font-size:26px;font-weight:400;font-variant-numeric:tabular-nums}
+.stats strong small{font-size:14px;color:var(--dim);margin-left:2px}
+.stats span{font-size:12px;color:var(--dim)}
+
+h2{font-size:16px;font-weight:400;margin:36px 0 14px;display:flex;justify-content:space-between;align-items:center}
+h2 small{font-size:12px;color:var(--dim)}
+
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:10px;text-align:center}
+.cal .wd{font-size:11px;color:var(--dim)}
+.cal .d{display:grid;place-items:center;height:30px;font-size:12px;color:#4C4670}
+.cal .d.on{color:var(--star);font-size:18px;text-shadow:0 0 10px rgba(244,239,225,.7)}
+.cal .d.today{border:1.5px solid var(--lav);border-radius:50%;width:30px;justify-self:center}
+
+.tabs{display:flex;background:rgba(255,255,255,.05);border-radius:999px;padding:3px}
+.tab{padding:5px 12px;border-radius:999px;font-size:12px;color:var(--dim)}
+.tab[aria-selected=true]{background:var(--lav);color:var(--sky)}
+.chart{display:flex;align-items:flex-end;gap:6px;height:150px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--dim);gap:6px}
+.col i{display:block;width:2px;background:linear-gradient(var(--lav),rgba(169,155,255,.1));position:relative;border-radius:2px}
+.col i::before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--star);box-shadow:0 0 12px var(--lav)}
+
+.dock{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,var(--sky) 35%);padding:30px 20px calc(env(safe-area-inset-bottom) + 14px)}
+.dock div{max-width:380px;margin:0 auto;display:flex;gap:10px}
+.dock button{flex:1;padding:15px 0;border-radius:999px;font-size:16px}
+.go{background:var(--lav);color:var(--sky)}
+.alt{border:1px solid rgba(169,155,255,.5)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <p class="date">2026.12.08 화요일</p>
+      <h1>학습자님,<br>별 21개가 이어졌어요</h1>
+    </div>
+    <div class="moon" aria-label="캐릭터 자리">캐릭터</div>
+  </div>
+
+  <section class="sky" aria-label="연속 출석 별자리">
+    <svg id="sky" viewBox="0 0 390 230" role="img" aria-label="최근 21일 출석을 이은 별자리"></svg>
+    <p>하루 공부하면 별이 하나 떠요. 오늘 별은 반짝이고 있어요.</p>
+  </section>
+
+  <div class="stats">
+    <div><strong>20<small>개</small></strong><span>오늘 푼 문제</span></div>
+    <div><strong>76<small>%</small></strong><span>전체 정답률</span></div>
+    <div><strong>8<small>일</small></strong><span>이번 달 출석</span></div>
+  </div>
+
+  <h2>12월 하늘 <small>2026.12</small></h2>
+  <div class="cal" id="cal"></div>
+
+  <h2>공부 진척률
+    <span class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-r="d">일별</button>
+      <button class="tab" role="tab" aria-selected="false" data-r="m">월별</button>
+      <button class="tab" role="tab" aria-selected="false" data-r="y">연도별</button>
+    </span>
+  </h2>
+  <div class="chart" id="chart"></div>
+</main>
+
+<nav class="dock"><div><button class="go">단어 풀기</button><button class="alt">회화 풀기</button></div></nav>
+
+<script>
+// 별자리: 최근 21일을 왼쪽에서 오른쪽으로 잇는다(고정 시드)
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const svg=document.getElementById('sky');let html='';
+for(let i=0;i<60;i++)html+=`<circle cx="${(r()*390).toFixed(1)}" cy="${(r()*230).toFixed(1)}" r="${(r()*0.9+0.3).toFixed(2)}" fill="#6E6890" opacity="${(r()*0.6+0.2).toFixed(2)}"/>`;
+const pts=Array.from({length:21},(_,i)=>{const x=24+i*(342/20);const y=115+Math.sin(i*0.75)*52+(r()-0.5)*34;return[x,y]});
+html+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#A99BFF" stroke-opacity=".45" stroke-width="1"/>`;
+pts.forEach(([x,y],i)=>{const last=i===pts.length-1;const rad=last?5.5:(r()*1.6+1.8);
+ html+=`<circle cx="${x}" cy="${y}" r="${rad*2.6}" fill="#F4EFE1" opacity="${last?.18:.07}"/>`;
+ html+=`<circle ${last?'class="twinkle"':''} cx="${x}" cy="${y}" r="${rad}" fill="${last?'#FFFFFF':'#F4EFE1'}"/>`});
+const [lx,ly]=pts[20];html+=`<text x="${lx-6}" y="${ly-16}" fill="#A99BFF" font-size="12" text-anchor="end" font-family="Gowun Dodum">오늘</text>`;
+svg.innerHTML=html;
+
+const cal=document.getElementById('cal');
+cal.innerHTML=['일','월','화','수','목','금','토'].map(w=>`<span class="wd">${w}</span>`).join('')+'<span></span><span></span>'
+ +Array.from({length:31},(_,i)=>{const d=i+1;const on=d<=8;return `<span class="d${on?' on':''}${d===8?' today':''}" aria-label="${d}일${on?' 출석':''}">${on?'✦':d}</span>`}).join('');
+
+const data={d:[['12.02',20],['12.03',30],['12.04',10],['12.05',10],['12.06',10],['12.07',20],['12.08',20]],
+m:[260,380,130,120,130,250,260,300,240,280,310,180].map((v,i)=>[`${i+1}월`,v]),
+y:[['2025년',320],['2026년',2950]]};
+function draw(k){const rows=data[k],max=Math.max(...rows.map(x=>x[1]));
+document.getElementById('chart').innerHTML=rows.map(x=>`<div class="col"><i style="height:${x[1]/max*110}px"></i>${x[0]}</div>`).join('')}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b===t));draw(t.dataset.r)});
+draw('d');
+</script>
+</body>
+</html>

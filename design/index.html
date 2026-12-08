@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대시보드 시안 비교</title>
+<style>
+:root{--bg:#1E2027;--fg:#E6E8EE;--muted:#9AA0AE}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;padding:24px 16px}
+h1{font-size:18px;font-weight:600}
+.lead{color:var(--muted);font-size:13px;margin-top:4px}
+.row{display:flex;gap:28px;overflow-x:auto;padding:22px 4px 12px}
+figure{flex:none}
+iframe{width:375px;height:780px;border:0;border-radius:36px;box-shadow:0 0 0 8px #0A0B0E,0 0 0 9px #3A3D47;background:#000}
+figcaption{margin-top:18px;max-width:375px}
+figcaption b{font-size:15px}
+figcaption p{color:var(--muted);font-size:13px;line-height:1.55;margin-top:4px}
+</style>
+</head>
+<body>
+<h1>대시보드 시안 3종</h1>
+<p class="lead">아이폰 크기(375px)로 같은 샘플 기록을 보여줘요. 각 화면은 스크롤하거나 탭을 눌러 볼 수 있어요.</p>
+<div class="row">
+  <figure><iframe src="a-subway.html" title="시안 A 출근길 노선"></iframe>
+    <figcaption><b>A. 출근길 노선</b><p>연속 출석을 지하철 노선의 역으로 보여줘요. 통계는 역 전광판처럼 한 줄씩 읽혀요.</p></figcaption></figure>
+  <figure><iframe src="b-notebook.html" title="시안 B 밤의 단어장"></iframe>
+    <figcaption><b>B. 밤의 단어장</b><p>오늘의 단어 하나를 노트에 크게 적어 둬요. 통계는 여백 메모로, 출석은 연필 체크로 남겨요.</p></figcaption></figure>
+  <figure><iframe src="c-constellation.html" title="시안 C 밤하늘 별자리"></iframe>
+    <figcaption><b>C. 밤하늘 별자리</b><p>출석한 날이 별이 되어 이어져요. 캐릭터는 달 자리에 들어가요.</p></figcaption></figure>
+</div>
+</body>
+</html>

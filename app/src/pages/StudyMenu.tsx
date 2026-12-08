@@ -1,0 +1,71 @@
+import { levelInfo, type Level } from '../lib/level'
+import { btnText, screenShell } from '../lib/ui'
+import type { Zodiac } from '../lib/zodiac'
+import CharacterMoon from '../components/CharacterMoon'
+
+interface Props {
+  nickname: string
+  zodiac: Zodiac | null
+  level: Level
+  onStartWord: () => void
+  onStartSentence: () => void
+  onEditLevel: () => void
+  onExit: () => void
+}
+
+export default function StudyMenu({ nickname, zodiac, level, onStartWord, onStartSentence, onEditLevel, onExit }: Props) {
+  const info = levelInfo(level)
+  const item =
+    'flex w-full items-center gap-4 rounded-3xl border px-5 py-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lav'
+
+  return (
+    <main className={screenShell}>
+      <div>
+        <button type="button" className={`${btnText} -ml-2`} onClick={onExit}>
+          대시보드로 가기
+        </button>
+      </div>
+      <div className="mt-6 flex items-end justify-between gap-4">
+        <h1 className="text-[26px] leading-[1.4]">
+          {nickname}님,
+          <br />
+          오늘은 무엇을 풀까요?
+        </h1>
+        <CharacterMoon zodiac={zodiac} size={64} />
+      </div>
+
+      <div className="mt-4 flex items-center gap-2 text-sm text-dim">
+        <span>
+          난이도 <span className="text-lav">{info.name}</span> · 회화 빈칸 {info.blanks}개
+        </span>
+        <button type="button" onClick={onEditLevel} className={`${btnText} underline decoration-dim/50 underline-offset-4`}>
+          난이도 바꾸기
+        </button>
+      </div>
+
+      <div className="mt-8 grid gap-3">
+        <button type="button" onClick={onStartWord} className={`${item} border-lav/60 bg-lav/10 active:bg-lav/20`}>
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-lav text-xl text-night" aria-hidden="true">
+            Aa
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg text-star">단어 풀기</span>
+            <span className="block text-xs text-dim">뜻과 영어 단어를 짝지어요 · 10문제</span>
+          </span>
+        </button>
+
+        <button type="button" onClick={onStartSentence} className={`${item} border-white/15 bg-white/[0.03] active:bg-white/10`}>
+          <span className="grid size-12 shrink-0 place-items-center rounded-full border border-lav/50 text-lg text-lav" aria-hidden="true">
+            “ ”
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg text-star">회화 풀기</span>
+            <span className="block text-xs text-dim">
+              문장의 빈칸 {info.blanks}개를 채워요 · 10문제
+            </span>
+          </span>
+        </button>
+      </div>
+    </main>
+  )
+}

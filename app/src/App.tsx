@@ -1,0 +1,137 @@
+import { useState } from 'react'
+import { getBirthday, setBirthday, zodiacOfBirthday, type Birthday } from './lib/birthday'
+import { toDateKey } from './lib/date'
+import { createDemoData, isDemoMode } from './lib/demo'
+import { getLevel, setLevel, type Level } from './lib/level'
+import { DEFAULT_NICKNAME, getSavedNickname, setNickname } from './lib/nickname'
+import { getAttendance, getSessions, markAttendance, type StudyData } from './lib/storage'
+import Dashboard from './pages/Dashboard'
+import LevelSetup from './pages/LevelSetup'
+import BirthdayStep from './pages/BirthdayStep'
+import NicknameStep from './pages/NicknameStep'
+import SentenceQuiz from './pages/SentenceQuiz'
+import StudyMenu from './pages/StudyMenu'
+import WordQuiz from './pages/WordQuiz'
+
+// 화면 흐름: (처음 한 번) 닉네임·생일 → 대시보드 → 출석하기 → (처음이면) 난이도 설정 → 학습 메뉴 → 단어 풀기 / 회화 풀기
+type Screen = 'dashboard' | 'level' | 'menu' | 'word' | 'sentence'
+
+function loadStored(): StudyData {
+  return { attendance: getAttendance(), sessions: getSessions() }
+}
+
+export default function App() {
+  const [demo] = useState(isDemoMode)
+  const [today] = useState(() => new Date())
+  const [data, setData] = useState<StudyData>(() => (demo ? createDemoData(today) : loadStored()))
+  const [nickname, setNicknameState] = useState(getSavedNickname)
+  // 샘플 모드는 생일 대신 물고기자리 친구를 보여준다
+  const [birthday, setBirthdayState] = useState<Birthday | null>(() => (demo ? { month: 3, day: 1 } : getBirthday()))
+  /** 닉네임·생일을 바꾸는 중이면 그 단계 */
+  const [profileStep, setProfileStep] = useState<'nickname' | 'birthday' | null>(null)
+  const [level, setLevelState] = useState<Level | null>(getLevel)
+  const [screen, setScreen] = useState<Screen>('dashboard')
+
+  // 1단계 닉네임 → 2단계 생일. 처음이면 꼭 거치고, 대시보드에서 바꿀 때도 같은 순서. 샘플 모드는 건너뛴다.
+  const editing = birthday !== null && nickname !== null
+  if (!demo && (nickname === null || profileStep === 'nickname')) {
+    return (
+      <NicknameStep
+        mode={nickname === null ? 'first' : 'edit'}
+        initial={nickname ?? ''}
+        zodiac={zodiacOfBirthday(birthday)}
+        onNext={(n) => {
+          setNicknameState(setNickname(n))
+          setProfileStep(birthday === null ? null : 'birthday')
+        }}
+        onCancel={editing ? () => setProfileStep(null) : undefined}
+      />
+    )
+  }
+  if (!demo && nickname !== null && (birthday === null || profileStep === 'birthday')) {
+    return (
+      <BirthdayStep
+        nickname={nickname}
+        initial={birthday}
+        onSave={(b) => {
+          setBirthdayState(setBirthday(b))
+          setProfileStep(null)
+        }}
+        onBack={() => setProfileStep('nickname')}
+      />
+    )
+  }
+
+  const name = nickname ?? DEFAULT_NICKNAME
+  const zodiac = zodiacOfBirthday(birthday)
+
+  function goDashboard() {
+    if (!demo) setData(loadStored()) // 방금 푼 기록을 반영한다
+    setScreen('dashboard')
+  }
+
+  function attend() {
+    const key = toDateKey(today)
+    if (!data.attendance.includes(key)) {
+      if (demo) setData((d) => ({ ...d, attendance: [...d.attendance, key] }))
+      else setData({ ...data, attendance: markAttendance(key) })
+    }
+    setScreen(level === null ? 'level' : 'menu')
+  }
+
+  if (screen === 'level') {
+    return (
+      <LevelSetup
+        mode={level === null ? 'first' : 'edit'}
+        initial={level ?? 'easy'}
+        onSave={(l) => {
+          setLevelState(demo ? l : setLevel(l)) // 샘플 모드는 저장하지 않는다
+          setScreen('menu')
+        }}
+        onCancel={level === null ? undefined : () => setScreen('menu')}
+      />
+    )
+  }
+
+  if (screen === 'menu' && level !== null) {
+    return (
+      <StudyMenu
+        nickname={name}
+        zodiac={zodiac}
+        level={level}
+        onStartWord={() => setScreen('word')}
+        onStartSentence={() => setScreen('sentence')}
+        onEditLevel={() => setScreen('level')}
+        onExit={goDashboard}
+      />
+    )
+  }
+
+  if (screen === 'word') {
+    return <WordQuiz nickname={name} saveRecord={!demo} onMenu={() => setScreen('menu')} onDashboard={goDashboard} />
+  }
+
+  if (screen === 'sentence' && level !== null) {
+    return (
+      <SentenceQuiz
+        nickname={name}
+        level={level}
+        saveRecord={!demo}
+        onMenu={() => setScreen('menu')}
+        onDashboard={goDashboard}
+      />
+    )
+  }
+
+  return (
+    <Dashboard
+      nickname={name}
+      zodiac={zodiac}
+      today={today}
+      data={data}
+      demo={demo}
+      onEditProfile={demo ? undefined : () => setProfileStep('nickname')}
+      onAttend={attend}
+    />
+  )
+}

@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/* 디자인: 시안 C "밤하늘 별자리" */
+@theme {
+  --color-night: #110e22;
+  --color-night-2: #1d1838;
+  --color-star: #f4efe1;
+  --color-lav: #a99bff;
+  --color-moon: #e9c77b;
+  --color-dim: #6e6890;
+  --color-ok: #7ee0b0;
+  --color-bad: #ff8fa3;
+  --font-sans: "Gowun Dodum", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-night text-star antialiased;
+  min-height: 100dvh;
+  background-image: radial-gradient(120% 60% at 50% 0%, #241d4a 0%, var(--color-night) 60%);
+  background-attachment: fixed;
+  word-break: keep-all;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 오늘 별만 반짝인다 */
+.twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+}
+/* 오답: 진동 대신 흔들림 */
+.shake {
+  animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes shake {
+  15%, 85% { transform: translateX(-2px); }
+  30%, 70% { transform: translateX(5px); }
+  45% { transform: translateX(-8px); }
+  60% { transform: translateX(8px); }
+}
+
+/* 화면 전환: 새 화면이 아래에서 살짝 떠오르며 열린다.
+   backwards 채우기라서 애니메이션이 끝나면 transform이 남지 않는다(fixed 요소가 어긋나지 않게). */
+.screen-in {
+  animation: screen-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+}
+
+/* 다음 문제: 카드가 오른쪽에서 밀려 들어온다 */
+.card-in {
+  animation: card-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+.fade-in {
+  animation: fade-in 0.34s ease-out backwards;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 생일 선택: 빛줄기가 그려지고(draw-path), 별이 차례로 켜지고(light-up), 고른 별이 톡 튀어나온다(pop-in).
+   지연 시간은 style의 animation-delay로 준다. */
+.draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-path 0.6s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+}
+@keyframes draw-path {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.light-up {
+  animation: light-up 0.3s ease-out backwards;
+}
+@keyframes light-up {
+  from {
+    opacity: 0.2;
+  }
+}
+.pop-in {
+  animation: pop-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle,
+  .shake,
+  .screen-in,
+  .card-in,
+  .fade-in,
+  .light-up,
+  .pop-in {
+    animation: none;
+  }
+  .draw-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시안 B 밤의 단어장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#151A2C;--rule:#262D4D;--chalk:#ECE6D8;--pencil:#8FB3FF;--margin:#D9707A;--muted:#8C90A8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--chalk);font-family:"Gowun Batang",serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+main{position:relative;max-width:420px;margin:0 auto;padding:28px 22px 160px 58px;
+  background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-position:0 12px;line-height:32px}
+main::before{content:"";position:absolute;top:0;bottom:0;left:40px;width:1px;background:var(--margin);opacity:.55}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--pencil);outline-offset:3px}
+
+.date{text-align:right;font-size:14px;color:var(--muted)}
+.hello{font-size:18px}
+.doodle{position:absolute;left:6px;top:86px;width:46px;height:46px;border:1.5px dashed var(--pencil);border-radius:50% 46% 52% 44%;display:grid;place-items:center;font-size:9px;line-height:1.2;color:var(--pencil);opacity:.8;text-align:center}
+
+/* 오늘의 단어 (주인공) */
+.word{margin-top:32px}
+.word .lbl{font-size:14px;color:var(--muted)}
+.word h1{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;font-size:60px;line-height:64px;letter-spacing:-.5px;margin-top:0}
+.ipa{font-family:"Newsreader",Georgia,serif;font-size:18px;color:var(--pencil)}
+.mean{font-size:19px}
+.ex{font-family:"Newsreader",Georgia,serif;font-style:italic;font-size:18px;color:#C9C3B6}
+.ex-ko{font-size:14px;color:var(--muted)}
+
+/* 여백 메모 */
+.notes{margin-top:32px;list-style:none}
+.notes li{position:relative;font-size:16px}
+.notes li::before{content:"";position:absolute;left:-30px;top:14px;width:12px;height:2px;background:var(--margin);opacity:.7}
+.notes b{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;font-size:22px;color:var(--pencil);margin:0 2px}
+
+h2{font-size:17px;font-weight:700;margin-top:32px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-weight:400;font-size:13px;color:var(--muted)}
+
+/* 출석 체크 */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px}
+.cal .wd{color:var(--muted);font-size:12px}
+.cal .d{position:relative;color:#5D6386;height:32px}
+.cal .d.on{color:var(--chalk)}
+.cal .d.on::after{content:"✓";position:absolute;right:4px;top:-8px;font-size:15px;color:var(--pencil);transform:rotate(8deg)}
+.cal .d.today::before{content:"";position:absolute;inset:3px 6px;border:1.5px solid var(--margin);border-radius:50% 45% 50% 48%;transform:rotate(-6deg)}
+
+/* 진척률 */
+.tabs{display:flex;gap:14px;font-size:14px}
+.tab{color:var(--muted);line-height:32px}
+.tab[aria-selected=true]{color:var(--chalk);text-decoration:underline wavy var(--margin);text-underline-offset:6px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:160px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;line-height:24px;color:var(--muted)}
+.bar i{display:block;width:100%;max-width:24px;border:1.5px solid var(--pencil);border-bottom:0;border-radius:3px 3px 0 0;
+  background:repeating-linear-gradient(135deg,rgba(143,179,255,.35) 0 2px,transparent 2px 6px)}
+
+.dock{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,var(--ink) 35%);padding:30px 22px calc(env(safe-area-inset-bottom) + 14px)}
+.dock div{max-width:380px;margin:0 auto;display:flex;gap:10px}
+.dock button{flex:1;padding:14px 0;border-radius:12px;font-weight:700;font-size:16px}
+.go{background:var(--chalk);color:var(--ink)}
+.alt{border:1.5px solid var(--chalk)}
+</style>
+</head>
+<body>
+<main>
+  <p class="date">2026.12.08 화요일</p>
+  <p class="hello">학습자님, 21일째 이 노트를 펴고 있어요.</p>
+  <div class="doodle" aria-label="캐릭터 자리">캐릭터<br>자리</div>
+
+  <section class="word" aria-label="오늘의 단어">
+    <p class="lbl">오늘의 단어</p>
+    <h1>resilient</h1>
+    <p class="ipa">/rɪˈzɪliənt/</p>
+    <p class="mean">회복력 있는, 금방 다시 일어서는</p>
+    <p class="ex">She's resilient. She always bounces back.</p>
+    <p class="ex-ko">그녀는 회복력이 좋아요. 늘 금방 다시 일어서요.</p>
+  </section>
+
+  <ul class="notes">
+    <li>오늘 <b>20</b>문제를 풀었어요</li>
+    <li>정답률은 <b>76%</b>예요</li>
+    <li>이번 달에 <b>8</b>일 출석했어요</li>
+  </ul>
+
+  <h2>12월 출석 <small>2026.12</small></h2>
+  <div class="cal" id="cal"></div>
+
+  <h2>공부 진척률
+    <span class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-r="d">일별</button>
+      <button class="tab" role="tab" aria-selected="false" data-r="m">월별</button>
+      <button class="tab" role="tab" aria-selected="false" data-r="y">연도별</button>
+    </span>
+  </h2>
+  <div class="bars" id="bars"></div>
+</main>
+
+<nav class="dock"><div><button class="go">단어 풀기</button><button class="alt">회화 풀기</button></div></nav>
+
+<script>
+const cal=document.getElementById('cal');
+cal.innerHTML=['일','월','화','수','목','금','토'].map(w=>`<span class="wd">${w}</span>`).join('')+'<span></span><span></span>'
+ +Array.from({length:31},(_,i)=>{const d=i+1;return `<span class="d${d<=8?' on':''}${d===8?' today':''}">${d}</span>`}).join('');
+const data={d:[['12.02',20],['12.03',30],['12.04',10],['12.05',10],['12.06',10],['12.07',20],['12.08',20]],
+m:[260,380,130,120,130,250,260,300,240,280,310,180].map((v,i)=>[`${i+1}월`,v]),
+y:[['2025년',320],['2026년',2950]]};
+function draw(r){const rows=data[r],max=Math.max(...rows.map(x=>x[1]));
+document.getElementById('bars').innerHTML=rows.map(x=>`<div class="bar"><i style="height:${x[1]/max*120}px"></i>${x[0]}</div>`).join('')}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b===t));draw(t.dataset.r)});
+draw('d');
+</script>
+</body>
+</html>
