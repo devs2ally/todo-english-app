@@ -162,7 +162,7 @@ export default function WordQuiz({ nickname, mode, level, saveRecord, onMenu, on
       </div>
       </div>
 
-      <button
+      <button data-enter
         type="button"
         className={`${btnPrimary} mt-auto`}
         disabled={!answered}

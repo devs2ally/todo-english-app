@@ -64,7 +64,7 @@ export default function LevelSetup({ mode, initial = 'easy', onSave, onCancel }:
         })}
       </div>
 
-      <button
+      <button data-enter
         type="button"
         onClick={() => onSave(level)}
         className="mt-auto rounded-full bg-lav py-[15px] text-base text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-star"

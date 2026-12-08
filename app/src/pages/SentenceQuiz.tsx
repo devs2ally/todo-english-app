@@ -230,7 +230,7 @@ export default function SentenceQuiz({ nickname, level, saveRecord, onMenu, onDa
       </div>
 
       {answered ? (
-        <button
+        <button data-enter
           type="button"
           className={`${btnPrimary} mt-auto`}
           onClick={() => {
@@ -241,7 +241,7 @@ export default function SentenceQuiz({ nickname, level, saveRecord, onMenu, onDa
           {run.isLast ? '결과 보기' : '다음 문제'}
         </button>
       ) : (
-        <button type="button" className={`${btnPrimary} mt-auto`} disabled={!allFilled} onClick={check}>
+        <button data-enter type="button" className={`${btnPrimary} mt-auto`} disabled={!allFilled} onClick={check}>
           정답 확인
         </button>
       )}

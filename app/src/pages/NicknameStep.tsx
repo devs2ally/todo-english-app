@@ -145,7 +145,7 @@ export default function NicknameStep({ mode, initial = '', zodiac, onNext, onCan
               취소
             </button>
           )}
-          <button type="submit" disabled={blocked} className={`${btnPrimary} flex-[2]`}>
+          <button data-enter type="submit" disabled={blocked} className={`${btnPrimary} flex-[2]`}>
             {submitting ? '확인하고 있어요' : '다음'}
           </button>
         </div>

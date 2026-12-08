@@ -32,7 +32,7 @@ export default function QuizSetup({ title, desc, direction, onDirection, onStart
       <div className="mt-8">
         <DirectionPicker value={direction} onChange={onDirection} />
       </div>
-      <button type="button" className={`${btnPrimary} mt-auto`} onClick={onStart}>
+      <button data-enter type="button" className={`${btnPrimary} mt-auto`} onClick={onStart}>
         {count}문제 시작
       </button>
     </main>

@@ -88,7 +88,7 @@ export default function BirthdayStep({ nickname, initial = null, onSave, onBack 
             </>
           )}
         </div>
-        <button type="button" disabled={!ok} onClick={() => ok && onSave(birthday)} className={`${btnPrimary} w-full`}>
+        <button data-enter type="button" disabled={!ok} onClick={() => ok && onSave(birthday)} className={`${btnPrimary} w-full`}>
           저장
         </button>
       </div>

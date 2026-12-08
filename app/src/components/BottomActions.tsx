@@ -3,7 +3,7 @@ export default function BottomActions({ attendedToday, onAttend }: { attendedTod
   return (
     <nav className="fade-in fixed inset-x-0 bottom-0 bg-linear-to-b from-transparent to-night to-35% px-5 pt-8 pb-[calc(env(safe-area-inset-bottom)+14px)]">
       <div className="mx-auto max-w-[380px]">
-        <button
+        <button data-enter
           type="button"
           onClick={onAttend}
           className="w-full rounded-full bg-lav py-[15px] text-base text-night shadow-[0_0_32px_rgba(233,199,119,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-star"

@@ -33,7 +33,7 @@ export default function QuizResult({ nickname, results, saved, onRetry, onDashbo
         <button type="button" className={`${btnSecondary} flex-1`} onClick={onDashboard}>
           대시보드로 가기
         </button>
-        <button type="button" className={`${btnPrimary} flex-1`} onClick={onRetry}>
+        <button data-enter type="button" className={`${btnPrimary} flex-1`} onClick={onRetry}>
           다시 풀기
         </button>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { getBirthday, setBirthday, zodiacOfBirthday, type Birthday } from './lib/birthday'
 import { toDateKey } from './lib/date'
 import { createDemoData, isDemoMode } from './lib/demo'
@@ -22,6 +22,22 @@ function loadStored(): StudyData {
 }
 
 export default function App() {
+  // 엔터키: 화면의 주 버튼(data-enter)을 누른 것으로 처리한다.
+  // 입력칸이 form 안에 있으면 form이 알아서 제출하고, 버튼·링크에 포커스가 있으면 그 버튼이 눌린다.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.repeat || e.isComposing || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
+      const el = e.target instanceof HTMLElement ? e.target : null
+      if (el && (el.closest('form') || el.closest('button, a, textarea, select, [role="button"], [role="radio"]'))) return
+      const primary = document.querySelector<HTMLButtonElement>('button[data-enter]:not(:disabled)')
+      if (!primary) return
+      e.preventDefault()
+      primary.click()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   const [demo] = useState(isDemoMode)
   const [today] = useState(() => new Date())
   const [data, setData] = useState<StudyData>(() => (demo ? createDemoData(today) : loadStored()))
