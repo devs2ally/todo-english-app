@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## 무엇을 만드는가
-개인용 영어 어휘 학습 PWA다. 요구사항 원본은 [SPEC.md](SPEC.md)이고, 앱 코드는 `app/`에 둔다.
+개인용 영어 어휘 학습 PWA "별자리 영어"다. 요구사항 원본은 [SPEC.md](SPEC.md)이고, 앱 코드는 `app/`에 둔다.
 0. 첫 실행 프로필: 1단계 닉네임 → 2단계 생일(별자리 모양 선택기). 생일로 12별자리 캐릭터가 정해진다 (로그인 화면 없음. 닉네임 중복은 서버로 확인)
 1. 대시보드: 출석, 일별·월별·연도별 진척률
 2. 단어 맞추기: 한↔영 양방향. 답을 확인하면 영어, 발음기호(IPA), 한국어를 표시한다

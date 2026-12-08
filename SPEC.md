@@ -1,4 +1,4 @@
-# 영어 공부 앱 — SPEC (1차)
+# 별자리 영어 앱 — SPEC (1차)
 
 > 작성일: 2026-12-08 · 상태: 기획 확정, 구현 전
 > 저장소: https://github.com/devs2ally/todo-english-app (public)

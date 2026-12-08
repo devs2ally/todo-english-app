@@ -14,8 +14,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: '영어 공부',
-        short_name: '영어 공부',
+        name: '별자리 영어',
+        short_name: '별자리 영어',
         description: '출퇴근길에 푸는 영어 단어·회화 학습',
         lang: 'ko',
         start_url: '/',
