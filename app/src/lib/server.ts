@@ -37,10 +37,14 @@ export async function getSignInState(): Promise<SignInState> {
   return typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'out'
 }
 
-/** 구글 로그인 화면으로 이동한다(돌아오면 세션이 저장된다) */
-export async function signInWithGoogle(): Promise<boolean> {
+export type LoginProvider = 'google' | 'kakao'
+
+/** 구글·카카오 로그인 화면으로 이동한다(돌아오면 세션이 저장된다) */
+export async function signInWith(provider: LoginProvider): Promise<boolean> {
   if (!supabase) return false
-  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } })
+  // 카카오는 닉네임만 받는다(이메일은 비즈 앱 심사가 필요해서 요청하지 않는다)
+  const scopes = provider === 'kakao' ? 'profile_nickname' : undefined
+  const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin, scopes } })
   return !error
 }
 

@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 매번 지킬 것
 - 대상은 아이폰 Safari의 홈 화면 PWA다. Vibration API를 쓰지 않는다. 오답은 흔들림과 빨강, 정답은 canvas-confetti 폭죽과 초록으로 표시한다.
 - 오프라인에서 동작해야 한다. 단어와 문장은 앱에 내장한다. 서버는 **닉네임 중복 확인과 기록 자동 백업**에 쓴다. 학습은 인터넷 없이 되고, 기록은 연결될 때 올라간다.
-- 출석, 학습 기록, 닉네임, 생일, 난이도는 기기(localStorage)에 저장하고, 바뀔 때마다 서버(`user_data` 테이블, 구글 계정 한 줄)에도 자동으로 올린다(`lib/sync.ts`, 닉네임이 없는 빈 기기는 올리지 않는다). 로그인은 구글(Supabase Auth)이고 세션은 기기에 남는다(`App.tsx`의 `auth` 상태, `pages/LoginScreen`). 앱을 지우거나 기기를 바꿔도 같은 구글 계정으로 로그인하면 서버 기록을 되살린다(`restoreFromServer`). 인터넷이 없을 때 기기에 기록이 있으면 로그인 없이 쓴다.
+- 출석, 학습 기록, 닉네임, 생일, 난이도는 기기(localStorage)에 저장하고, 바뀔 때마다 서버(`user_data` 테이블, 구글·카카오 계정 한 줄)에도 자동으로 올린다(`lib/sync.ts`, 닉네임이 없는 빈 기기는 올리지 않는다). 로그인은 구글(Supabase Auth)이고 세션은 기기에 남는다(`App.tsx`의 `auth` 상태, `pages/LoginScreen`). 앱을 지우거나 기기를 바꿔도 같은 구글 계정으로 로그인하면 서버 기록을 되살린다(`restoreFromServer`). 인터넷이 없을 때 기기에 기록이 있으면 로그인 없이 쓴다.
 - 서버: Supabase 프로젝트 `todo-english-app`(ref `erjyxpowscsgqttdbuts`). 앱 쪽 코드는 `src/lib/server.ts` 하나뿐이다. 연결 정보는 `app/.env.local`(git 제외, publishable 키만. secret 키 금지), 양식은 `app/.env.example`. 구글 계정(`auth.uid()`)으로 주인을 구분한다.
 - DB 변경은 `supabase/migrations/`에 SQL 파일을 추가하고 **Claude가 직접 적용**한다: `npx supabase@latest db push --remote --yes` (C:\myApp에서, CLI 로그인·link 완료 상태). 새 테이블에는 RLS와 `grant ... to authenticated`를 같이 넣는다(이 프로젝트는 권한이 자동으로 붙지 않는다).
 - 디자인은 시안 C **"밤하늘 별자리"**로 정했다(원본은 `design/c-constellation.html`). 색과 글꼴 토큰은 `app/src/index.css`의 `@theme`(night, star, lav, moon, dim, Hahmlet(함렛))만 쓴다. `lav`는 이름만 남고 값은 금색이다(보라색은 쓰지 않는다). 출석한 날은 별(✦)이다. 모바일 우선, 한 손 조작(주요 버튼은 아래쪽)으로 만든다.
